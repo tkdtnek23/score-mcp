@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Score 로그인</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #14171a;
+      --muted: #65707d;
+      --border: #e5e8ec;
+      --ring: #d0d7de;
+      --accent: #1d6df2;
+      --ok: #18794e;
+      --err: #b42318;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #171a21;
+        --text: #f3f5f7;
+        --muted: #9aa5b1;
+        --border: #2a303a;
+        --ring: #2a303a;
+        --accent: #6ea8fe;
+        --ok: #5bd090;
+        --err: #f87171;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      max-width: 320px;
+      width: 100%;
+    }
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid var(--ring);
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+    }
+    .mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .mark.ok { display: flex; background: var(--ok); }
+    .mark.err { display: flex; background: var(--err); }
+    .msg {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .sub {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .code-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    .code-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 8px;
+      padding-left: 20px;
+      user-select: all;
+      font-variant-numeric: tabular-nums;
+    }
+    .copy-btn {
+      width: 100%;
+      height: 46px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:active { opacity: 0.85; }
+    .hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div id="spinner" class="spinner" aria-hidden="true"></div>
+    <div id="mark" class="mark" aria-hidden="true"></div>
+    <p id="msg" class="msg">로그인 화면으로 이동 중…</p>
+    <p id="sub" class="sub">잠시만 기다려 주세요.</p>
+    <div id="codeWrap" class="code-wrap">
+      <div id="codeBox" class="code-box"></div>
+      <button id="copyBtn" type="button" class="copy-btn">코드 복사</button>
+      <p class="hint">이 코드는 10분간 1회만 쓸 수 있어요.</p>
+    </div>
+  </div>
+
+  <script>
+    const KAKAO_CLIENT_ID = "583c0ac28fe8d926efc280a82d1bfaba";
+    const KAKAO_REDIRECT_URI = "https://us-central1-score-28a45.cloudfunctions.net/kakaoCallback";
+
+    const params = new URLSearchParams(location.search);
+    const provider = (params.get("provider") || "kakao").trim().toLowerCase();
+    const status = (params.get("status") || "").trim().toLowerCase();
+    const code = (params.get("code") || "").trim();
+    const displayName = (params.get("name") || "").trim();
+    const errorCode = (params.get("error") || "").trim();
+
+    const spinner = document.getElementById("spinner");
+    const mark = document.getElementById("mark");
+    const msg = document.getElementById("msg");
+    const sub = document.getElementById("sub");
+    const codeWrap = document.getElementById("codeWrap");
+    const codeBox = document.getElementById("codeBox");
+    const copyBtn = document.getElementById("copyBtn");
+
+    function showResult(kind, title, detail) {
+      spinner.style.display = "none";
+      mark.className = `mark ${kind}`;
+      mark.textContent = kind === "ok" ? "✓" : "!";
+      msg.textContent = title;
+      sub.textContent = detail;
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        copyBtn.textContent = "복사됐어요! 피클로 돌아가세요";
+      } catch (_) {
+        copyBtn.textContent = "위 숫자를 길게 눌러 복사해 주세요";
+      }
+    });
+
+    if (status === "done" && /^\d{6}$/.test(code)) {
+      showResult(
+        "ok",
+        displayName ? `${displayName}님 로그인 완료!` : "로그인 완료!",
+        "아래 6자리 코드를 복사해 피클 Score 볼링 미니앱에 입력해 주세요."
+      );
+      codeBox.textContent = code;
+      codeWrap.style.display = "flex";
+    } else if (status === "done") {
+      showResult(
+        "ok",
+        "로그인 완료!",
+        "이 창을 닫고 피클 Score 볼링 미니앱으로 돌아가세요."
+      );
+    } else if (status === "error") {
+      showResult(
+        "err",
+        "로그인에 실패했어요",
+        errorCode
+          ? `오류 코드: ${errorCode} · 피클로 돌아가 다시 시도해 주세요.`
+          : "피클로 돌아가 다시 시도해 주세요."
+      );
+    } else if (provider === "kakao") {
+      msg.textContent = "카카오 로그인으로 이동 중…";
+      sub.textContent = "잠시만 기다려 주세요.";
+      const authUrl = new URL("https://kauth.kakao.com/oauth/authorize");
+      authUrl.searchParams.set("client_id", KAKAO_CLIENT_ID);
+      authUrl.searchParams.set("redirect_uri", KAKAO_REDIRECT_URI);
+      authUrl.searchParams.set("response_type", "code");
+      authUrl.searchParams.set("state", "pickle_code");
+      location.replace(authUrl.toString());
+    } else {
+      showResult(
+        "err",
+        "아직 준비 중인 로그인이에요",
+        "현재는 카카오 로그인만 연결돼 있어요."
+      );
+    }
+  </script>
+</body>
+</html>
