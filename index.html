@@ -127,6 +127,7 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <div class="tech">
 <p>아래 문구와 이 페이지 주소를 AI에게 보내세요. 기존 연결은 다시 승인해야 합니다.</p>
 <p><strong>Score 프로필과 클럽도 조회할 수 있게 다시 연결해 줘. 로그인한 계정과 프로필, 현재 평균을 먼저 보여 주고 가입한 클럽과 클럽별 등급을 알려 줘.</strong></p>
+<p>연결 후 “분당 통합 검색”으로 클럽과 볼링장을 함께 찾을 수 있어요. “분당 클럽 목록”이나 “분당 볼링장 목록”으로 좁혀 보세요. 검색어는 네이버 지역 검색에 전달되며, 볼링장 이름으로만 연결한 클럽은 후보로 표시됩니다.</p>
 <p>카카오, 네이버, Google, Apple, LINE, Facebook으로 웹에서 바로 로그인할 수 있습니다. AI 연결 기능이 있는 Score iOS 앱을 이용할 때는 앱에서 받은 8자리 번호를 연결을 시작한 브라우저에만 입력하세요.</p>
 </div></details>
 <details id="agent" open>
@@ -156,13 +157,14 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <p>② 같은 서버가 반환한 <code>verification_uri_complete</code> 링크와 인증 코드인 <code>user_code</code>만 요청자에게 보여 주세요. 기기 코드는 서버에만 보관합니다. 사용자가 직접 로그인하고 승인합니다. 링크는 10분간 유효합니다.</p>
 <p>③ <code>POST /token</code>에 동일한 client_id, <code>grant_type=urn:ietf:params:oauth:grant-type:device_code</code>와 device_code를 전송하세요. interval초(기본 5초) 이상 기다리세요. authorization_pending이면 대기, slow_down이면 간격을 5초 늘리고 거절 또는 만료 시 중단합니다.</p>
 <p>④ 토큰 쌍은 사용자별 Vault에만 보관하고 채팅, 모델 입력, 로그에 노출하지 마세요. Score 서버 외부로 인증 정보를 보내지 마세요. 15분 후 갱신 시 <code>POST /token</code>에 client_id, <code>grant_type=refresh_token</code>, refresh_token 및 resource를 폼으로 보내고 새 토큰 쌍으로 교체하세요. 해제할 때는 <code>POST /token/revocation</code>에 client_id와 token을 보내고 저장된 토큰을 지우세요.</p>
-<h3>두 MCP 도구로 66개 명령 사용하기</h3>
+<h3>두 MCP 도구로 65개 명령 사용하기</h3>
 <p>인증 정보는 <code>Authorization: Bearer &lt;access_token&gt;</code> 헤더로만 보내세요. <code>POST /mcp</code>의 JSON-RPC <code>tools/call</code>로 <code>search</code>와 <code>execute</code>를 호출하세요. 도구 목록이 예전 버전이면 새로고침하세요.</p>
-<p>① <code>search({"query":"내 기록"})</code>으로 명령을 찾고 <code>commandId</code>, <code>paramsSchema</code>, 권한과 입력 순서를 확인하세요. 전체 목록은 <code>search({"query":"*","limit":66})</code>입니다.</p>
+<p>① <code>search({"query":"내 기록"})</code>으로 명령을 찾고 <code>commandId</code>, <code>paramsSchema</code>, 권한과 입력 순서를 확인하세요. 전체 목록은 <code>search({"query":"*","limit":65})</code>입니다.</p>
 <p>② 최근 5게임은 <code>execute({"commandId":"dashboard.summary","params":{"recentLimit":5}})</code>, 누적 통계는 <code>execute({"commandId":"stats.overall"})</code>, 월별 추이는 <code>execute({"commandId":"stats.monthly","params":{"fromYm":"202611","toYm":"202612"}})</code>입니다.</p>
 <p>③ 확장 동의 후 내 클럽 목록은 <code>execute({"commandId":"clubs.list_mine"})</code>으로 확인하세요. 클럽 등급은 매 요청마다 검사합니다. 로그아웃을 제외한 변경 38개는 <code>dryRun:true</code> 미리보기만 지원합니다. <code>applied:false</code>인 결과를 실제 저장으로 안내하지 마세요.</p>
+<p>지역·클럽·볼링장은 확장 동의 후 <code>execute({"commandId":"search.unified","params":{"query":"분당"}})</code> 한 번으로 검색하세요. <code>target</code> 기본값은 <code>all</code>입니다. 클럽 검색은 <code>clubs</code>, 볼링장 검색은 <code>places</code>를 쓰세요. 지역 내 클럽 목록은 <code>regionOnly:true</code>로 활동 지역과 이용 볼링장을 함께 확인하세요. <code>possible:true</code>는 같은 지점인지 확인이 필요한 후보입니다. 전체 목록은 <code>nextOffset</code>을 다음 요청의 <code>offset</code>으로 넘기고, <code>partial:true</code>이면 누락된 결과를 알려 주세요.</p>
 <p>④ 사용자가 로그아웃을 요청하면 기본·확장 연결 모두 <code>execute({"commandId":"auth.logout","dryRun":false})</code>로 현재 연결을 해제하세요. <code>dryRun</code>을 생략하면 미리보기입니다. <code>applied:true</code>를 확인한 뒤 저장소를 관리할 수 있다면 이 연결의 접근 토큰과 갱신 토큰을 지우세요. 커넥터를 직접 관리할 수 없다면 Score 권한 해제와 앱에 남은 커넥터를 구분해 안내하세요. 새 연결은 사용자가 요청할 때만 시작하세요.</p>
-<p>사용량은 연결된 서비스 전체에서 계정별로 합산합니다. 검색 1점, 일반 명령 2점, 집계 등 부하가 큰 요청 6점입니다. 최대 60점에서 초당 1점씩 회복하며 하루 한도는 1,200점입니다. 한국 시간 자정에 하루 한도가 갱신됩니다. <code>rate_limited</code>가 오면 <code>retryAfter</code>초 이상 기다리세요.</p>
+<p>사용량은 연결된 서비스 전체에서 계정별로 합산합니다. 명령 안내 검색 1점, 일반 명령 2점, 통합 검색과 집계 등 부하가 큰 요청 6점입니다. 최대 60점에서 초당 1점씩 회복하며 하루 한도는 1,200점입니다. 한국 시간 자정에 하루 한도가 갱신됩니다. <code>rate_limited</code>가 오면 <code>retryAfter</code>초 이상 기다리세요.</p>
 <p>기존 본인 기록 REST 경로는 <code>GET /v1/me/games?limit=5</code>, <code>GET /v1/me/stats</code>, <code>GET /v1/me/stats?month=YYYY-MM</code>입니다. 원점수(raw)와 핸디캡 포함 점수(total)를 구분하세요. skippedInvalid가 있으면 누락 건수를 알리고 기록이 없는 달은 추정하지 마세요.</p>
 </div>
 </details>
