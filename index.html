@@ -95,10 +95,10 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 </section>
 <section class="request" aria-labelledby="connect-title">
 <div class="row">
-<div><h2 id="connect-title">AI 대화에 붙여넣기</h2><p class="muted">피클 · 뮤즈 · 닷츠 등에 아래 문구를 보내면 연동한 계정과 프로필, 이번 달과 누적 기록을 순서대로 확인할 수 있어요.</p></div>
+<div><h2 id="connect-title">AI 대화에 붙여넣기</h2><p class="muted">사용하는 AI에 아래 문구를 보내세요. 원격 MCP를 우선 사용하고, 지원하지 않는 경우에만 HTTP 기기 인증을 사용해요.</p></div>
 <button class="copy" type="button" id="copy"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="2"/><path d="M12 4V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>연동 문구 복사</span></button>
 </div>
-<div class="prompt" id="prompt"><span id="question">아래 안내에 따라 내 Score 계정을 연동해 줘. 로그인이 필요하면 새 링크를 보내 줘. 연결되면 로그인한 계정의 프로필 이름과 사진, 로그인 방식을 먼저 보여 줘. 이어서 이번 달과 누적 평균, 게임 수, 최고점을 정리하고 마지막에 사용 예시를 알려 줘.</span><span class="address" id="address">https://tkdtnek23.github.io/score-mcp/</span></div>
+<div class="prompt" id="prompt"><span id="question">내 Score 계정을 연동해 줘. 원격 MCP 연결을 우선하고, Score용 MCP 커넥터를 지원하지 않을 때만 HTTP 기기 인증을 써 줘. 로그인이 필요하면 새 링크를 보내 줘. 연결되면 로그인한 계정의 프로필 이름과 사진, 로그인 방식을 먼저 보여 줘. 이어서 이번 달과 누적 평균, 게임 수, 최고점을 정리하고 마지막에 사용 예시를 알려 줘.</span><span class="address" id="address">https://tkdtnek23.github.io/score-mcp/</span></div>
 <p class="copy-notice" id="notice" role="status" aria-live="polite"></p>
 </section>
 <ol>
@@ -116,7 +116,7 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <summary>뮤즈에서 로그아웃 후 ‘추가됨’만 보이나요?</summary>
 <div class="tech">
 <p>뮤즈에 커넥터가 남아 있으면 Score에서 로그아웃한 뒤에도 ‘추가됨’이 표시될 수 있어요. 아래 문구를 뮤즈에 보내서 현재 연결을 확인하고 다시 로그인하세요.</p>
-<div class="prompt" id="retry-prompt"><span id="retry-question">아래 안내에 따라 Score를 다시 연결해 줘. ‘추가됨’이라고 떠도 실제 연결 상태를 확인하고, 필요하면 새 로그인 링크를 보내 줘. 연결되면 계정의 프로필 이름과 사진, 로그인 방식을 먼저 보여 줘. 이어서 이번 달과 누적 평균, 게임 수, 최고점과 사용 예시를 알려 줘.</span><span class="address" id="retry-address">https://tkdtnek23.github.io/score-mcp/#reconnect</span></div>
+<div class="prompt" id="retry-prompt"><span id="retry-question">Score를 다시 연결해 줘. 원격 MCP 연결을 우선하고, Score용 MCP 커넥터를 지원하지 않을 때만 HTTP 기기 인증을 써 줘. ‘추가됨’이라고 떠도 실제 연결 상태를 확인하고, 필요하면 새 로그인 링크를 보내 줘. 연결되면 계정의 프로필 이름과 사진, 로그인 방식을 먼저 보여 줘. 이어서 이번 달과 누적 평균, 게임 수, 최고점과 사용 예시를 알려 줘.</span><span class="address" id="retry-address">https://tkdtnek23.github.io/score-mcp/#reconnect</span></div>
 <button class="copy" id="retry-copy" type="button"><span>재연결 문구 복사</span></button>
 <p class="copy-notice" id="retry-notice" role="status" aria-live="polite"></p>
 <h3>새 로그인 화면이 열리지 않으면</h3>
@@ -126,14 +126,18 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <summary>클럽 기능을 함께 쓰려면</summary>
 <div class="tech">
 <p>아래 문구와 이 페이지 주소를 AI에게 보내세요. 기존 연결은 다시 승인해야 합니다.</p>
-<p><strong>Score 프로필과 클럽도 조회할 수 있게 다시 연결해 줘. 로그인한 계정과 프로필, 현재 평균을 먼저 보여 주고 가입한 클럽과 클럽별 등급을 알려 줘.</strong></p>
-<p>연결 후 “분당 통합 검색”으로 클럽과 볼링장을 함께 찾을 수 있어요. “분당 클럽 목록”이나 “분당 볼링장 목록”으로 좁혀 보세요. 검색어는 네이버 지역 검색에 전달되며, 볼링장 이름으로만 연결한 클럽은 후보로 표시됩니다.</p>
+<p><strong>Score 프로필과 클럽도 조회할 수 있게 다시 연결해 줘. 원격 MCP 연결을 우선하고, Score용 MCP 커넥터를 지원하지 않을 때만 HTTP 기기 인증을 써 줘. 로그인한 계정과 프로필, 현재 평균을 먼저 보여 주고 가입한 클럽과 클럽별 등급을 알려 줘.</strong></p>
+<p>연결 후 “분당 통합 검색”으로 클럽과 볼링장을 함께 찾을 수 있어요. “분당 클럽 목록”이나 “분당 볼링장 목록”으로 좁혀 보세요. 검색어는 네이버 지역 검색에 전달됩니다. 클럽은 등록 지역과 이용 볼링장이 함께 나오는 한 목록으로 볼 수 있어요.</p>
 <p>카카오, 네이버, Google, Apple, LINE, Facebook으로 웹에서 바로 로그인할 수 있습니다. AI 연결 기능이 있는 Score iOS 앱을 이용할 때는 앱에서 받은 8자리 번호를 연결을 시작한 브라우저에만 입력하세요.</p>
 </div></details>
 <details id="agent" open>
 <summary>AI 연결 안내 및 서버 주소</summary>
 <div class="tech">
-<p>GitHub Pages는 연결 방법을 설명하는 문서입니다. 연결을 요청받은 AI는 아래에서 지원되는 방식을 선택하세요. 기존 연결이 있으면 먼저 유효한지 확인하세요. 연결이 없거나 요청한 범위의 동의가 필요하면 새 로그인 링크를 안내하고, 사용자가 승인한 뒤 연결을 확인하세요. 연동 기능이나 보안 저장소가 없으면 지원 범위를 알려 주세요. 사용자가 전달한 비밀값이나 Firebase 키로 직접 접근하지 마세요.</p>
+<p>이 페이지는 연결 안내입니다. 아래 순서에 따라 한 가지 방식으로만 연결하세요.</p>
+<h3>연결 방식 선택</h3>
+<p><strong>1. 원격 MCP 우선</strong> 현재 AI와 계정에서 Score에 연결할 수 있는 원격 MCP 커넥터나 플러그인을 먼저 확인하세요. 유효한 MCP 연결은 그대로 사용하고, 새 연결과 재연결은 커넥터의 OAuth 로그인으로 진행하세요. 커넥터가 인증과 도구 호출을 처리하면 별도 HTTP 요청이나 기기 승인을 시작하지 마세요.</p>
+<p><strong>2. MCP 미지원 시에만 HTTP 기기 인증</strong> 원격 MCP 커넥터가 없거나 Score 인증 방식을 지원하지 않을 때만 아래 기기 승인 절차를 사용하세요. 유효한 기존 연결이 있다면 재사용하세요. 서버에서 HTTPS 요청과 사용자별 토큰 보관·갱신을 안전하게 처리할 수 없으면 지원 범위를 알려 주세요.</p>
+<p>로그인 실패, 승인 거절, 권한 부족, 일시적인 오류가 생겨도 자동으로 다른 방식으로 전환하지 마세요. 사용자가 승인을 거절하면 중단하세요. 토큰이나 Firebase 키를 대화로 요청하지 마세요.</p>
 <h3>연결 확인과 계정 안내</h3>
 <p>현재 사용자 권한으로 Score MCP에 <code>tools/list</code>를 새로 요청해 <code>search</code>와 <code>execute</code>가 있는지 확인하세요. 도구 목록을 직접 요청할 수 없다면 Score의 <code>search({"query":"*","limit":1})</code>로 명령 목록만 확인하세요. 저장된 도구 목록이나 로그인 링크 발급만으로 연결됐다고 판단하지 마세요.</p>
 <p>인증된 요청에 성공하면 ‘연결됨’, 사용자 승인 대기 중이면 ‘승인 대기 중’, 인증 갱신이 불가능하면 ‘로그인 필요’로 알려 주세요. 확인할 수 없으면 ‘확인 불가’와 이유를 알려 주세요. 연결이 완료되지 않았다면 다음에 할 일을 짧게 안내하세요.</p>
@@ -146,11 +150,11 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <p>‘추가됨’은 커넥터의 등록 표시입니다. Score 인증 상태는 위의 방법으로 확인하세요. 현재 연결이 유효하고 필요한 권한이 있으면 그대로 사용하세요. 시간 초과, 일시적인 서버 오류, 사용량 제한으로 연결 확인에 실패했다면 기존 연결을 유지하고 재시도 방법을 안내하세요.</p>
 <p>로그아웃이 확인됐거나 토큰 갱신이 <code>invalid_grant</code>로 거절되면 이전 인증 정보를 재사용하지 마세요. 사용자가 재연결을 요청하면 새 OAuth 인증을 시작하세요. 기기 승인 방식에서는 <code>POST /device/auth</code>로 새 링크와 인증 코드를 발급하세요. 예전 링크나 비활성화된 ‘추가됨’ 카드를 다시 보내지 마세요.</p>
 <p>뮤즈에서 새 인증을 시작할 수 없으면 <a href="#reconnect">설정에서 Score 커넥터를 확인하는 방법</a>을 안내하세요. 로그인 정보를 대화에 입력하도록 요청하거나 다른 연결을 삭제하지 마세요. 승인 후에는 인증된 요청으로 상태를 다시 확인하세요.</p>
-<h3>뮤즈 · ChatGPT 플러그인 · MCP 클라이언트</h3>
+<h3>1. 원격 MCP 커넥터로 연결하기</h3>
 <p>Streamable HTTP MCP URL<br><code>https://score-personal-mcp-125773226702.us-central1.run.app/mcp</code></p>
 <p>위 연동 문구처럼 계정과 프로필을 함께 확인할 때는 <code>scores:read score:profile</code>을 요청하세요. 기록만 원하면 <code>scores:read</code>를 사용하세요. 클럽 조회나 변경 미리보기까지 명시적으로 요청하면 <code>scores:read score:extended_read</code>를 사용하세요. 이 범위에는 프로필도 포함됩니다. 기존 연결에 권한을 추가하려면 새로 연결하고 승인받으세요. 인증 전 401 응답의 <code>WWW-Authenticate</code>로 OAuth 정보를 확인하세요. 사용자 승인 코드 방식과 PKCE S256을 사용하며, OAuth 클라이언트 비밀번호는 없습니다. 등록은 허용된 복귀 주소에만 열려 있습니다.</p>
-<p>뮤즈는 <code>score-muse</code>, 지원되는 ChatGPT 연결은 <code>score-chatgpt</code>를 사용하거나 <code>POST /register</code>로 자동 등록하세요. 닷츠는 계정에서 허용된 플러그인이 있으면 그 연결을 우선 사용하세요. 일반 MCP 클라이언트는 아래 기기 승인 방식으로 발급받은 사용자 토큰을 안전하게 전송할 수 있는 경우에만 사용하세요.</p>
-<h3>피클 · 닷츠 · HTTP 지원 에이전트</h3>
+<p>뮤즈는 <code>score-muse</code>, 지원되는 ChatGPT 연결은 <code>score-chatgpt</code>를 사용하거나 <code>POST /register</code>로 자동 등록하세요. 피클, 닷츠 등도 Score와 호환되는 MCP 커넥터가 있으면 그 연결을 우선 사용하세요. 다른 서비스의 클라이언트 ID나 복귀 주소를 대신 사용하지 마세요.</p>
+<h3>2. 원격 MCP 커넥터를 지원하지 않을 때만 HTTP로 연결하기</h3>
 <p>서버 기준 주소<br><code>https://score-personal-mcp-125773226702.us-central1.run.app</code></p>
 <p>서버 간 HTTPS 요청, 사용자별 비밀 저장소, 토큰 교체가 지원되는 경우에만 OAuth 기기 승인(RFC 8628)을 사용하세요. 피클은 <code>client_id=score-pickle</code>, 닷츠는 <code>client_id=score-dots</code>, 그 외는 <code>client_id=score-agent</code>입니다.</p>
 <p>① <code>POST /device/auth</code>에 <code>client_id</code>, <code>scope=scores:read</code>, <code>resource=https://score-personal-mcp-125773226702.us-central1.run.app/mcp</code>를 폼 전송하세요. 이 페이지의 연동·재연결 요청은 scope 값을 <code>scores:read score:profile</code>로 설정하세요. 클럽까지 요청한 경우에만 <code>scores:read score:extended_read</code>로 바꾸세요. 모든 POST 인증 요청은 <code>application/x-www-form-urlencoded</code>입니다.</p>
@@ -158,11 +162,11 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <p>③ <code>POST /token</code>에 동일한 client_id, <code>grant_type=urn:ietf:params:oauth:grant-type:device_code</code>와 device_code를 전송하세요. interval초(기본 5초) 이상 기다리세요. authorization_pending이면 대기, slow_down이면 간격을 5초 늘리고 거절 또는 만료 시 중단합니다.</p>
 <p>④ 토큰 쌍은 사용자별 Vault에만 보관하고 채팅, 모델 입력, 로그에 노출하지 마세요. Score 서버 외부로 인증 정보를 보내지 마세요. 15분 후 갱신 시 <code>POST /token</code>에 client_id, <code>grant_type=refresh_token</code>, refresh_token 및 resource를 폼으로 보내고 새 토큰 쌍으로 교체하세요. 해제할 때는 <code>POST /token/revocation</code>에 client_id와 token을 보내고 저장된 토큰을 지우세요.</p>
 <h3>두 MCP 도구로 65개 명령 사용하기</h3>
-<p>인증 정보는 <code>Authorization: Bearer &lt;access_token&gt;</code> 헤더로만 보내세요. <code>POST /mcp</code>의 JSON-RPC <code>tools/call</code>로 <code>search</code>와 <code>execute</code>를 호출하세요. 도구 목록이 예전 버전이면 새로고침하세요.</p>
+<p>원격 MCP 커넥터에서는 <code>search</code>와 <code>execute</code>를 직접 사용하세요. HTTP 기기 인증 방식에서는 <code>Authorization: Bearer &lt;access_token&gt;</code> 헤더를 포함해 <code>POST /mcp</code>의 JSON-RPC <code>tools/call</code>로 같은 도구를 호출하세요. 도구 목록이 예전 버전이면 새로고침하세요.</p>
 <p>① <code>search({"query":"내 기록"})</code>으로 명령을 찾고 <code>commandId</code>, <code>paramsSchema</code>, 권한과 입력 순서를 확인하세요. 전체 목록은 <code>search({"query":"*","limit":65})</code>입니다.</p>
 <p>② 최근 5게임은 <code>execute({"commandId":"dashboard.summary","params":{"recentLimit":5}})</code>, 누적 통계는 <code>execute({"commandId":"stats.overall"})</code>, 월별 추이는 <code>execute({"commandId":"stats.monthly","params":{"fromYm":"202611","toYm":"202612"}})</code>입니다.</p>
 <p>③ 확장 동의 후 내 클럽 목록은 <code>execute({"commandId":"clubs.list_mine"})</code>으로 확인하세요. 클럽 등급은 매 요청마다 검사합니다. 로그아웃을 제외한 변경 38개는 <code>dryRun:true</code> 미리보기만 지원합니다. <code>applied:false</code>인 결과를 실제 저장으로 안내하지 마세요.</p>
-<p>지역·클럽·볼링장은 확장 동의 후 <code>execute({"commandId":"search.unified","params":{"query":"분당"}})</code> 한 번으로 검색하세요. <code>target</code> 기본값은 <code>all</code>입니다. 클럽 검색은 <code>clubs</code>, 볼링장 검색은 <code>places</code>를 쓰세요. 지역 내 클럽 목록은 <code>regionOnly:true</code>로 활동 지역과 이용 볼링장을 함께 확인하세요. <code>possible:true</code>는 같은 지점인지 확인이 필요한 후보입니다. 전체 목록은 <code>nextOffset</code>을 다음 요청의 <code>offset</code>으로 넘기고, <code>partial:true</code>이면 누락된 결과를 알려 주세요.</p>
+<p>지역·클럽·볼링장은 확장 동의 후 <code>execute({"commandId":"search.unified","params":{"query":"분당"}})</code> 한 번으로 검색하세요. <code>target</code> 기본값은 <code>all</code>입니다. 클럽 검색은 <code>clubs</code>, 볼링장 검색은 <code>places</code>를 쓰세요. 지역 내 클럽 목록은 <code>regionOnly:true</code>로 활동 지역과 이용 볼링장을 함께 확인하세요. <code>results</code> 순서대로 한 목록에 표시하세요. 클럽마다 이름과 등록 지역(<code>location</code>), 이용 볼링장(<code>matchedPlace</code> 또는 <code>placeName</code>)을 한 줄에 보여 주세요. 볼링장 이름만 보고 등록 지역을 바꾸거나 특정 지점으로 단정하지 마세요. 전체 목록은 <code>nextOffset</code>을 다음 요청의 <code>offset</code>으로 넘기고, <code>partial:true</code>이면 누락된 결과를 알려 주세요.</p>
 <p>④ 사용자가 로그아웃을 요청하면 기본·확장 연결 모두 <code>execute({"commandId":"auth.logout","dryRun":false})</code>로 현재 연결을 해제하세요. <code>dryRun</code>을 생략하면 미리보기입니다. <code>applied:true</code>를 확인한 뒤 저장소를 관리할 수 있다면 이 연결의 접근 토큰과 갱신 토큰을 지우세요. 커넥터를 직접 관리할 수 없다면 Score 권한 해제와 앱에 남은 커넥터를 구분해 안내하세요. 새 연결은 사용자가 요청할 때만 시작하세요.</p>
 <p>사용량은 연결된 서비스 전체에서 계정별로 합산합니다. 명령 안내 검색 1점, 일반 명령 2점, 통합 검색과 집계 등 부하가 큰 요청 6점입니다. 최대 60점에서 초당 1점씩 회복하며 하루 한도는 1,200점입니다. 한국 시간 자정에 하루 한도가 갱신됩니다. <code>rate_limited</code>가 오면 <code>retryAfter</code>초 이상 기다리세요.</p>
 <p>기존 본인 기록 REST 경로는 <code>GET /v1/me/games?limit=5</code>, <code>GET /v1/me/stats</code>, <code>GET /v1/me/stats?month=YYYY-MM</code>입니다. 원점수(raw)와 핸디캡 포함 점수(total)를 구분하세요. skippedInvalid가 있으면 누락 건수를 알리고 기록이 없는 달은 추정하지 마세요.</p>
