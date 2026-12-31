@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://tkdtnek23.github.io/score-mcp/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="Score 연동하기">
+<meta property="og:title" content="Score 연동">
 <meta property="og:url" content="https://tkdtnek23.github.io/score-mcp/">
 <style>
 :root{color-scheme:light;--ink:#15234a;--blue:#2547cd;--muted:#52617b;--rule:#dce1eb;--mint:#d5fb75}
@@ -25,6 +25,7 @@ header{height:86px}
 .share-button:hover{background:#edf2ff}
 .share-button:active{background:#dfe8ff}
 .share-button:disabled{opacity:.65;cursor:wait}
+#share-message:not(:empty){margin-top:12px;padding:12px 16px;background:#e9eef9;border-radius:14px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 #share-status:not(:empty){margin-top:12px;color:var(--muted);font-size:14px}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:#162451;color:white;border-radius:27px;padding:48px 46px}
 .art{height:100%;width:auto;position:absolute;right:-22px;bottom:0;z-index:-1}
@@ -96,6 +97,7 @@ ol{grid-template-columns:1fr;gap:16px;margin:24px 3px}li p{margin:4px 0 0 35px;f
 <div class="share"><h1>Score 연동하기</h1>
 <span class="address">https://tkdtnek23.github.io/score-mcp/</span></div>
 </section>
+<p id="share-message"></p>
 <p id="share-status" role="status" aria-live="polite"></p>
 <ol>
 <li><div class="label"><span class="num">1</span>링크 보내기</div><p>오른쪽 위 ‘공유’를 눌러 AI 대화에 이 링크를 보내세요. 주소만 보내도 돼요.</p></li>
@@ -105,7 +107,7 @@ ol{grid-template-columns:1fr;gap:16px;margin:24px 3px}li p{margin:4px 0 0 35px;f
 <aside><strong>직접 요청한 연결만 승인하세요.</strong> 인증 코드가 보이면 대화에 표시된 코드와 일치하는지 확인하세요. 연결한 AI는 계정 정보를 조회하고 내 권한으로 기록을 저장하거나 삭제할 수 있어요. 클럽 삭제와 계정 탈퇴 요청도 포함돼요. 비밀번호나 인증 토큰은 대화에 보내지 마세요.</aside>
 <section class="integration" aria-labelledby="integration-title">
 <h2 id="integration-title">AI 연결 방법</h2>
-<p>사용자가 대화에 이 페이지 주소만 보내거나 ‘Score 연동하기’와 주소를 함께 보내면 Score 계정 연결 요청으로 처리하세요. 단순 방문이나 링크 미리보기로는 인증을 시작하지 마세요.</p>
+<p>사용자가 대화에 이 페이지 주소만 보내거나 ‘Score 연동’과 주소를 함께 보내면 Score 계정 연결 요청으로 처리하세요. 단순 방문이나 링크 미리보기로는 인증을 시작하지 마세요.</p>
 <p>기존 연결에서 <code>execute({"commandId":"auth.me"})</code>를 호출해 <code>permission</code>이 <code>write_session</code>이면 연결을 유지하세요. 연결이 없거나 만료됐거나 조회만 가능하면 새 승인 링크를 안내하세요.</p>
 <p>원격 MCP를 우선 사용하고, 미지원 시에만 HTTP 기기 인증을 사용하세요. 사용할 수 있는 연결 방식이 없으면 그 이유를 알려 주세요.</p>
 <p>서버 주소 <code>https://score-personal-mcp-125773226702.us-central1.run.app/mcp</code></p>
@@ -186,26 +188,29 @@ ol{grid-template-columns:1fr;gap:16px;margin:24px 3px}li p{margin:4px 0 0 35px;f
 <script>
 const shareButton = document.getElementById('share-link');
 const shareStatus = document.getElementById('share-status');
+const shareMessage = document.getElementById('share-message');
 const shareData = {
-  title: document.title,
+  text: "Score 연동",
   url: document.querySelector('link[rel="canonical"]').href
 };
 
 function selectLink() {
+  shareMessage.textContent = shareData.text + '\n' + shareData.url;
   const selection = window.getSelection();
   if (selection) {
     const range = document.createRange();
-    range.selectNodeContents(document.querySelector('.share'));
+    range.selectNodeContents(shareMessage);
     selection.removeAllRanges();
     selection.addRange(range);
   }
   shareStatus.textContent = selection?.toString().includes(shareData.url)
-    ? '공유 메뉴를 열 수 없어 제목과 주소를 선택했어요. 선택한 내용을 AI 대화에 보내세요.'
-    : '공유 메뉴를 열 수 없어요. 위 주소를 선택해 AI 대화에 보내세요.';
+    ? '공유 메뉴를 열 수 없어 문구와 주소를 선택했어요. 선택한 내용을 AI 대화에 보내세요.'
+    : '공유 메뉴를 열 수 없어요. 위 문구와 주소를 선택해 AI 대화에 보내세요.';
 }
 
 shareButton.addEventListener('click', async () => {
   shareStatus.textContent = '';
+  shareMessage.textContent = '';
   if (typeof navigator.share !== 'function') return selectLink();
   shareButton.disabled = true;
   try {
