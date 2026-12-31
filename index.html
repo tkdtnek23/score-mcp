@@ -17,11 +17,15 @@
 html{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#f6f7fb;word-break:keep-all;line-height:1.6}
 body,p,h1,h2,h3,ol,ul{margin:0}
 main,header,footer{width:min(936px,calc(100% - 40px));margin:auto}
-header,footer,.label,.brand,.badge{display:flex;align-items:center}
+header,footer,.label,.brand{display:flex;align-items:center}
 header,footer{justify-content:space-between}
 header{height:86px}
 .brand{font-size:27px;font-weight:880;letter-spacing:-1.6px;gap:9px}
-.badge{font-size:13px;gap:6px;color:#305443;font-weight:700;padding:6px 12px;background:#e5f3eb;border-radius:40px}
+.share-button:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border:1px solid #ccd6f7;border-radius:14px;background:white;color:var(--blue);font:inherit;font-size:15px;font-weight:720;cursor:pointer}
+.share-button:hover{background:#edf2ff}
+.share-button:active{background:#dfe8ff}
+.share-button:disabled{opacity:.65;cursor:wait}
+#share-status:not(:empty){margin-top:12px;color:var(--muted);font-size:14px}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:#162451;color:white;border-radius:27px;padding:48px 46px}
 .art{height:100%;width:auto;position:absolute;right:-22px;bottom:0;z-index:-1}
 .share{width:fit-content;max-width:100%;user-select:all;-webkit-user-select:all;white-space:pre-line;line-height:1.9}
@@ -50,7 +54,7 @@ footer{font-size:13px;color:var(--muted);padding:20px 0 44px;gap:16px}
 footer a{color:var(--blue);font-weight:650;text-underline-offset:3px}
 @media(max-width:850px){.art{height:100%;width:auto;right:-2%;bottom:0}.hero{padding:36px 30px}}
 @media(max-width:660px){
-header,main,footer{width:calc(100% - 32px)}header{height:68px}.brand{font-size:23px}.brand svg{width:30px}.badge{font-size:12px}
+header,main,footer{width:calc(100% - 32px)}header{height:68px}.brand{font-size:23px}.brand svg{width:30px}
 .hero{border-radius:20px;padding:34px 20px 36px}.art{height:149px;width:auto;right:-33px;bottom:0}h1{font-size:clamp(26px,7.4vw,36px);line-height:1.26;margin:0}
 .address{font-size:clamp(11px,3.1vw,14px);letter-spacing:-.25px}.integration{padding:16px}h2{font-size:17px}
 ol{grid-template-columns:1fr;gap:16px;margin:24px 3px}li p{margin:4px 0 0 35px;font-size:14px}.label{font-size:16px}aside{padding:16px;font-size:13px}footer{font-size:12px}
@@ -62,7 +66,10 @@ ol{grid-template-columns:1fr;gap:16px;margin:24px 3px}li p{margin:4px 0 0 35px;f
 <body>
 <header id="top">
 <div class="brand"><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#1b36b0"/><g fill="#d5fb75"><circle cx="16" cy="10" r="3"/><circle cx="25" cy="14" r="3"/><circle cx="13" cy="20" r="3"/></g></svg>Score</div>
-<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>계정 연결</span>
+<button class="share-button" id="share-link" type="button" aria-label="Score 연동 링크 공유" hidden>
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-4.5 4.5L12 2l4.5 4.5M6 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/></svg>
+공유
+</button>
 </header>
 <main>
 <section class="hero" id="write">
@@ -89,8 +96,9 @@ ol{grid-template-columns:1fr;gap:16px;margin:24px 3px}li p{margin:4px 0 0 35px;f
 <div class="share"><h1>Score 연동하기</h1>
 <span class="address">https://tkdtnek23.github.io/score-mcp/</span></div>
 </section>
+<p id="share-status" role="status" aria-live="polite"></p>
 <ol>
-<li><div class="label"><span class="num">1</span>링크 보내기</div><p>AI 대화에 이 페이지 주소만 보내세요. 브라우저의 공유 메뉴를 사용해도 돼요.</p></li>
+<li><div class="label"><span class="num">1</span>링크 보내기</div><p>오른쪽 위 ‘공유’를 눌러 AI 대화에 이 링크를 보내세요. 주소만 보내도 돼요.</p></li>
 <li><div class="label"><span class="num">2</span>필요할 때만 로그인</div><p>AI가 보낸 승인 링크에서 Score에 로그인하고 ‘연결하고 바로 실행 허용’을 선택하세요. 이미 조회와 쓰기가 가능하면 이 단계는 건너뛰어요.</p></li>
 <li><div class="label"><span class="num">3</span>연결 결과 확인</div><p>대화에서 프로필과 조회·쓰기 가능 여부를 확인하세요. 이번 달과 누적 기록, 사용 예시가 이어져요.</p></li>
 </ol>
@@ -176,6 +184,40 @@ ol{grid-template-columns:1fr;gap:16px;margin:24px 3px}li p{margin:4px 0 0 35px;f
 </main>
 <footer><span>Score · 볼링 기록</span><a href="#top">맨 위로 ↑</a></footer>
 <script>
+const shareButton = document.getElementById('share-link');
+const shareStatus = document.getElementById('share-status');
+const shareData = {
+  title: document.title,
+  url: document.querySelector('link[rel="canonical"]').href
+};
+
+function selectLink() {
+  const selection = window.getSelection();
+  if (selection) {
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector('.share'));
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+  shareStatus.textContent = selection?.toString().includes(shareData.url)
+    ? '공유 메뉴를 열 수 없어 제목과 주소를 선택했어요. 선택한 내용을 AI 대화에 보내세요.'
+    : '공유 메뉴를 열 수 없어요. 위 주소를 선택해 AI 대화에 보내세요.';
+}
+
+shareButton.addEventListener('click', async () => {
+  shareStatus.textContent = '';
+  if (typeof navigator.share !== 'function') return selectLink();
+  shareButton.disabled = true;
+  try {
+    await navigator.share(shareData);
+  } catch (error) {
+    if (error.name !== 'AbortError') selectLink();
+  } finally {
+    shareButton.disabled = false;
+  }
+});
+shareButton.hidden = false;
+
 function showSection() {
   const section = document.getElementById(location.hash.slice(1));
   const details = section?.closest('details');
