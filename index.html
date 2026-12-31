@@ -104,6 +104,11 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 </ol>
 <aside><strong>연결 전에 확인하세요.</strong> 승인한 AI가 최대 30일 동안 내 최근 30게임과 월별·누적 통계를 조회할 수 있어요. 추가 동의 시 프로필과 클럽 등급에 맞는 정보도 보여 줍니다. 클럽 만들기·관리 등은 미리보기까지만 가능하며 실제 데이터는 바뀌지 않아요. 이 페이지에서는 로그인 정보를 받지 않아요. 비밀번호, API 키, 토큰은 채팅에 보내지 마세요. 연결 가능 여부는 AI 서비스와 계정 설정에 따라 달라요.</aside>
 <details open>
+<summary>로그아웃하려면</summary>
+<div class="tech">
+<p>연결한 AI에 <strong>“스코어 로그아웃해 줘”</strong>라고 요청하세요. 현재 연결만 해제됩니다. 다른 AI 연결과 Score 앱 로그인, 볼링 기록은 유지됩니다.</p>
+</div></details>
+<details open>
 <summary>클럽 기능을 함께 쓰려면</summary>
 <div class="tech">
 <p>아래 문구와 이 페이지 주소를 AI에게 보내세요. 기존 연결은 다시 승인해야 합니다.</p>
@@ -129,7 +134,8 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <p>인증 정보는 <code>Authorization: Bearer &lt;access_token&gt;</code> 헤더로만 보내세요. <code>POST /mcp</code>의 JSON-RPC <code>tools/call</code>로 <code>search</code>와 <code>execute</code>를 호출하세요. 도구 목록이 예전 버전이면 새로고침하세요.</p>
 <p>① <code>search({"query":"내 기록"})</code>으로 명령을 찾고 <code>commandId</code>, <code>paramsSchema</code>, 권한과 입력 순서를 확인하세요. 전체 목록은 <code>search({"query":"*","limit":66})</code>입니다.</p>
 <p>② 최근 5게임은 <code>execute({"commandId":"dashboard.summary","params":{"recentLimit":5}})</code>, 누적 통계는 <code>execute({"commandId":"stats.overall"})</code>, 월별 추이는 <code>execute({"commandId":"stats.monthly","params":{"fromYm":"202611","toYm":"202612"}})</code>입니다.</p>
-<p>③ 확장 동의 후 내 클럽 목록은 <code>execute({"commandId":"clubs.list_mine"})</code>으로 확인하세요. 클럽 등급은 매 요청마다 검사합니다. 변경 39개는 <code>dryRun:true</code> 미리보기만 지원합니다. <code>applied:false</code>인 결과를 실제 저장으로 안내하지 마세요.</p>
+<p>③ 확장 동의 후 내 클럽 목록은 <code>execute({"commandId":"clubs.list_mine"})</code>으로 확인하세요. 클럽 등급은 매 요청마다 검사합니다. 로그아웃을 제외한 변경 38개는 <code>dryRun:true</code> 미리보기만 지원합니다. <code>applied:false</code>인 결과를 실제 저장으로 안내하지 마세요.</p>
+<p>④ 사용자가 로그아웃을 요청하면 기본·확장 연결 모두 <code>execute({"commandId":"auth.logout","dryRun":false})</code>로 현재 연결을 해제하세요. <code>dryRun</code>을 생략하면 미리보기입니다. <code>applied:true</code>를 확인한 뒤 이 연결의 저장된 접근 토큰과 갱신 토큰을 지우세요. 새 연결은 사용자가 요청할 때만 시작하세요.</p>
 <p>사용량은 연결된 서비스 전체에서 계정별로 합산합니다. 검색 1점, 일반 명령 2점, 집계 등 부하가 큰 요청 6점입니다. 최대 60점에서 초당 1점씩 회복하며 하루 한도는 1,200점입니다. 한국 시간 자정에 하루 한도가 갱신됩니다. <code>rate_limited</code>가 오면 <code>retryAfter</code>초 이상 기다리세요.</p>
 <p>기존 본인 기록 REST 경로는 <code>GET /v1/me/games?limit=5</code>, <code>GET /v1/me/stats</code>, <code>GET /v1/me/stats?month=YYYY-MM</code>입니다. 원점수(raw)와 핸디캡 포함 점수(total)를 구분하세요. skippedInvalid가 있으면 누락 건수를 알리고 기록이 없는 달은 추정하지 마세요.</p>
 </div>
