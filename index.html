@@ -91,16 +91,16 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 </section>
 <section class="request" aria-labelledby="connect-title">
 <div class="row">
-<div><h2 id="connect-title">AI 대화에 붙여넣기</h2><p class="muted">피클 · 뮤즈 · 닷츠 등에 아래 문구를 보내면 로그인 링크를 받을 수 있어요.</p></div>
-<button class="copy" type="button" id="copy"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="2"/><path d="M12 4V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>로그인 문구 복사</span></button>
+<div><h2 id="connect-title">AI 대화에 붙여넣기</h2><p class="muted">피클 · 뮤즈 · 닷츠 등에 아래 문구를 보내면 Score 계정을 연동하고 연결 상태를 확인할 수 있어요.</p></div>
+<button class="copy" type="button" id="copy"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="2"/><path d="M12 4V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>연동 문구 복사</span></button>
 </div>
-<div class="prompt" id="prompt"><span id="question">아래 안내에 따라 Score 로그인을 시작해 줘. 내가 직접 로그인할 수 있는 링크를 보내 주고, 승인 후에는 연결 여부만 알려 줘.</span><span id="address">https://tkdtnek23.github.io/score-mcp/</span></div>
+<div class="prompt" id="prompt"><span id="question">아래 안내에 따라 내 Score 계정을 연동하고 연결 상태를 확인해 줘. 로그인이 필요하면 링크를 보내 줘. 볼링 기록은 조회하지 말고 연결 결과만 알려 줘.</span><span id="address">https://tkdtnek23.github.io/score-mcp/</span></div>
 <p id="notice" role="status" aria-live="polite"></p>
 </section>
 <ol>
-<li><div class="label"><span class="num">1</span>로그인 요청</div><p>복사한 문구와 페이지 주소를 AI 대화에 붙여넣고 받은 로그인 링크를 여세요.</p></li>
-<li><div class="label"><span class="num">2</span>Score 로그인</div><p>인증 코드가 표시되면 대화에 나온 코드와 일치하는지 확인하세요. Score에 가입할 때 사용한 로그인 방식과 계정을 선택하세요.</p></li>
-<li><div class="label"><span class="num">3</span>조회 범위 확인</div><p>조회 범위를 확인하고 승인하세요. 대화로 돌아가 연결 여부를 확인한 뒤 원하는 기록을 물어보세요.</p></li>
+<li><div class="label"><span class="num">1</span>계정 연동 요청</div><p>복사한 문구와 페이지 주소를 AI 대화에 붙여넣으세요. 이미 연동했다면 AI가 현재 연결 상태를 확인해요.</p></li>
+<li><div class="label"><span class="num">2</span>Score 로그인</div><p>로그인이 필요하면 AI가 보낸 링크를 여세요. 인증 코드가 표시되면 대화에 나온 코드와 일치하는지 확인하고 기존 Score 계정으로 로그인하세요.</p></li>
+<li><div class="label"><span class="num">3</span>연결 상태 확인</div><p>승인 화면이 나오면 조회 범위를 확인하고 승인하세요. 대화로 돌아가 연결 결과를 확인하세요. 기록은 따로 요청할 때만 조회해요.</p></li>
 </ol>
 <aside><strong>연결 전에 확인하세요.</strong> 승인한 AI가 최대 30일 동안 내 최근 30게임과 월별·누적 통계를 조회할 수 있어요. 추가 동의 시 프로필과 클럽 등급에 맞는 정보도 보여 줍니다. 클럽 만들기·관리 등은 미리보기까지만 가능하며 실제 데이터는 바뀌지 않아요. 이 페이지에서는 로그인 정보를 받지 않아요. 비밀번호, API 키, 토큰은 채팅에 보내지 마세요. 연결 가능 여부는 AI 서비스와 계정 설정에 따라 달라요.</aside>
 <details open>
@@ -118,7 +118,10 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <details id="agent" open>
 <summary>AI 연결 안내 및 서버 주소</summary>
 <div class="tech">
-<p>GitHub Pages는 연결 방법을 설명하는 문서입니다. 연결을 요청받은 AI는 아래에서 지원되는 방식을 선택하세요. 로그인만 요청받았다면 승인 후 연결 여부만 안내하고, 사용자가 따로 요청할 때까지 기록을 조회하지 마세요. 이미 유효하게 연결되어 있으면 연결된 상태임을 알려 주세요. 연동 기능이나 보안 저장소가 없으면 지원 범위를 알려 주세요. 사용자가 전달한 비밀값이나 Firebase 키로 직접 접근하지 마세요.</p>
+<p>GitHub Pages는 연결 방법을 설명하는 문서입니다. 연결을 요청받은 AI는 아래에서 지원되는 방식을 선택하세요. 기존 연결이 있으면 먼저 유효한지 확인하세요. 연결이 없거나 재인증이 필요할 때만 로그인 링크를 안내하고, 사용자가 승인한 뒤 연결을 확인하세요. 연동 기능이나 보안 저장소가 없으면 지원 범위를 알려 주세요. 사용자가 전달한 비밀값이나 Firebase 키로 직접 접근하지 마세요.</p>
+<h3>연결 상태 확인</h3>
+<p>현재 사용자 권한으로 Score MCP에 <code>tools/list</code>를 새로 요청해 <code>search</code>와 <code>execute</code>가 있는지 확인하세요. 도구 목록을 직접 요청할 수 없다면 Score의 <code>search({"query":"*","limit":1})</code>로 명령 목록만 확인하세요. 저장된 도구 목록이나 로그인 링크 발급만으로 연결됐다고 판단하지 마세요.</p>
+<p>인증된 요청에 성공하면 ‘연결됨’, 사용자 승인 대기 중이면 ‘승인 대기 중’, 인증 갱신이 불가능하면 ‘로그인 필요’로 알려 주세요. 확인할 수 없으면 ‘확인 불가’와 이유를 알려 주세요. 연동과 상태 확인만 요청받았을 때는 <code>execute</code>를 호출하거나 개인 기록을 조회하지 마세요.</p>
 <h3>뮤즈 · ChatGPT 플러그인 · MCP 클라이언트</h3>
 <p>Streamable HTTP MCP URL<br><code>https://score-personal-mcp-125773226702.us-central1.run.app/mcp</code></p>
 <p>기본 범위는 <code>scores:read</code>입니다. 사용자가 프로필·클럽 조회 또는 변경 미리보기를 요청한 경우에만 <code>scores:read score:extended_read</code> 두 범위를 함께 요청하세요. 기존 연결에 권한을 추가하려면 새로 연결하고 승인받으세요. 인증 전 401 응답의 <code>WWW-Authenticate</code>로 OAuth 정보를 확인하세요. 사용자 승인 코드 방식과 PKCE S256을 사용하며, OAuth 클라이언트 비밀번호는 없습니다. 등록은 허용된 복귀 주소에만 열려 있습니다.</p>
