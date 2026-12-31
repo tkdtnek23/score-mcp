@@ -4,36 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#162451">
-<meta name="description" content="AI에 Score 계정을 연결해 볼링 기록을 확인하고 게임을 저장하거나 클럽 활동을 관리하세요.">
-<title>Score · AI에 볼링 계정 연결하기</title>
+<title>Score 연동하기</title>
+<meta name="description" content="페이지 주소만 AI 대화에 보내면 지원되는 서비스에서 Score 연동을 시작할 수 있어요.">
+<link rel="canonical" href="https://tkdtnek23.github.io/score-mcp/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="Score 연동하기">
+<meta property="og:url" content="https://tkdtnek23.github.io/score-mcp/">
 <style>
 :root{color-scheme:light;--ink:#15234a;--blue:#2547cd;--muted:#52617b;--rule:#dce1eb;--mint:#d5fb75}
 *{box-sizing:border-box}
 html{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#f6f7fb;word-break:keep-all;line-height:1.6}
 body,p,h1,h2,h3,ol,ul{margin:0}
 main,header,footer{width:min(936px,calc(100% - 40px));margin:auto}
-header,footer,.row,.label,.brand,.copy,.badge{display:flex;align-items:center}
-header,footer,.row{justify-content:space-between}
+header,footer,.label,.brand,.badge{display:flex;align-items:center}
+header,footer{justify-content:space-between}
 header{height:86px}
 .brand{font-size:27px;font-weight:880;letter-spacing:-1.6px;gap:9px}
 .badge{font-size:13px;gap:6px;color:#305443;font-weight:700;padding:6px 12px;background:#e5f3eb;border-radius:40px}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:#162451;color:white;border-radius:27px;padding:48px 46px}
 .art{height:100%;width:auto;position:absolute;right:-22px;bottom:0;z-index:-1}
-.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:780;letter-spacing:1.5px;color:var(--mint)}
-.eyebrow:before{content:"";width:21px;border-top:2px solid}
-h1{font-size:clamp(34px,4.9vw,51px);letter-spacing:-.065em;line-height:1.22;font-weight:820;margin:16px 0}
-.hero p{max-width:420px;font-size:16px;color:#d2daf0;letter-spacing:-.025em}
-.request{margin:18px 0 34px;background:white;border:1px solid var(--rule);border-radius:22px;padding:26px 30px;box-shadow:0 5px 24px #12215e06}
-h2{font-size:22px;letter-spacing:-.8px;line-height:1.4}
-.muted{font-size:14px;color:var(--muted);margin-top:5px}
-.copy{justify-content:center;font-size:15px;font-weight:750;cursor:pointer;gap:9px;background:var(--blue);color:white;border-radius:13px;border:0;padding:15px 21px;white-space:nowrap;font-family:inherit}
-.copy:hover{background:#1736ac}
+.share{width:fit-content;max-width:100%;user-select:all;-webkit-user-select:all;white-space:pre-line;line-height:1.9}
+h1{display:inline;font-size:clamp(34px,4.9vw,51px);letter-spacing:-.065em;line-height:1.22;font-weight:820;margin:0}
+.address{color:var(--mint);font-size:14px;font-weight:650;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+h2{font-size:18px;letter-spacing:-.5px;line-height:1.4;color:var(--ink)}
+.integration{padding:20px 23px;border:1px solid var(--rule);border-radius:15px;margin:24px 0 0;background:white;overflow-wrap:anywhere}
+.integration p{color:#465574;font-size:14px;margin:8px 0 0}
+.integration code{word-break:normal;overflow-wrap:anywhere}
 :focus-visible{outline:3px solid #477de8;outline-offset:4px}
-.prompt{background:#f2f5fc;border-radius:14px;margin-top:17px;padding:16px 19px;font-size:15px;letter-spacing:-.01em;user-select:all}
-.prompt .address{display:block;font-weight:650;font-size:14px;color:#2346bf;overflow-wrap:anywhere;margin-top:3px}
-.copy-notice{color:#1b6955;font-size:14px;font-weight:650}
-.copy-notice:not(:empty){margin-top:10px}
-ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:18px 5px 28px}
+ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:32px 5px 28px}
 li p{font-size:15px;color:var(--muted);margin:8px 0}
 .label{font-size:17px;letter-spacing:-.45px;font-weight:760;gap:9px}
 .num{display:grid;place-items:center;border-radius:50%;color:#2444c0;background:#e6ebff;width:26px;height:26px;font-size:14px;font-weight:800;flex:none}
@@ -49,15 +48,15 @@ h3{font-size:16px;letter-spacing:-.3px;margin:18px 0 5px;color:var(--ink)}
 code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#1e3a9b;overflow-wrap:anywhere;word-break:break-all}
 footer{font-size:13px;color:var(--muted);padding:20px 0 44px;gap:16px}
 footer a{color:var(--blue);font-weight:650;text-underline-offset:3px}
-@media(max-width:850px){.art{height:auto;width:47%;right:-4%;bottom:4%}.hero{padding:36px 30px}.hero p{max-width:54%}}
+@media(max-width:850px){.art{height:100%;width:auto;right:-2%;bottom:0}.hero{padding:36px 30px}}
 @media(max-width:660px){
 header,main,footer{width:calc(100% - 32px)}header{height:68px}.brand{font-size:23px}.brand svg{width:30px}.badge{font-size:12px}
-.hero{border-radius:20px;padding:26px 23px 28px}.art{height:149px;width:auto;right:-33px;bottom:0}.hero p{max-width:56%;font-size:14px;line-height:1.55;margin-top:22px}h1{font-size:clamp(26px,7.4vw,36px);line-height:1.26;margin:13px 0}.eyebrow{font-size:10px}
-.request{border-radius:18px;padding:20px;margin:13px 0 25px;display:flex;flex-direction:column}.row{display:contents}.copy{order:3;margin-top:14px;width:100%}#notice{order:4}.prompt{font-size:14px;margin-top:13px;padding:13px 15px}.prompt .address{font-size:12px}.muted{font-size:13px}h2{font-size:19px}
-ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35px;font-size:14px}.label{font-size:16px}aside{padding:16px;font-size:13px}footer{font-size:12px}
+.hero{border-radius:20px;padding:34px 20px 36px}.art{height:149px;width:auto;right:-33px;bottom:0}h1{font-size:clamp(26px,7.4vw,36px);line-height:1.26;margin:0}
+.address{font-size:clamp(11px,3.1vw,14px);letter-spacing:-.25px}.integration{padding:16px}h2{font-size:17px}
+ol{grid-template-columns:1fr;gap:16px;margin:24px 3px}li p{margin:4px 0 0 35px;font-size:14px}.label{font-size:16px}aside{padding:16px;font-size:13px}footer{font-size:12px}
 }
-@media(max-width:400px){.art{height:123px;right:-39px}.hero p{max-width:58%;font-size:13px}}
-@media(max-width:345px){.art{height:108px;right:-36px}.hero{padding-inline:17px}h1{font-size:24px}.hero p{max-width:56%}}
+@media(max-width:400px){.art{height:101px;right:-32px}}
+@media(max-width:345px){.art{height:80px;right:-29px}.hero{padding-inline:17px}h1{font-size:24px}}
 </style>
 </head>
 <body>
@@ -66,7 +65,7 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>계정 연결</span>
 </header>
 <main>
-<section class="hero">
+<section class="hero" id="write">
 <svg class="art" viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
 <linearGradient id="pin" x1="0" y1="0" x2="1" y2=".22"><stop stop-color="#acc5ff"/><stop offset=".42" stop-color="#fff"/><stop offset="1" stop-color="#ebf5ff"/></linearGradient>
@@ -87,24 +86,24 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <path d="M84 180C97 147 143 127 180 143" opacity=".52" stroke="#f6ffcf" stroke-linecap="round" stroke-width="6" fill="none"/>
 <g fill="#1d3452" transform="rotate(23 150 200)"><ellipse cx="128" cy="174" rx="11" ry="10"/><ellipse cx="164" cy="170" rx="11" ry="10"/><circle cx="150" cy="204" r="13"/></g>
 </svg>
-<div class="eyebrow">SCORE BOWLING</div>
-<h1>AI와 함께하는<br>내 볼링 기록</h1>
-<p>평균 확인부터 게임 저장, 클럽 관리까지<br>사용하는 AI에서 바로 시작하세요.</p>
-</section>
-<section class="request" id="write" aria-labelledby="connect-title">
-<div class="row">
-<div><h2 id="connect-title">AI 대화에 붙여넣기</h2><p class="muted">처음 연결하거나 다시 연결할 때 아래 문구를 사용하세요.</p></div>
-<button class="copy" type="button" id="copy"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="2"/><path d="M12 4V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span>연동 문구 복사</span></button>
-</div>
-<div class="prompt" id="prompt"><span id="question">내 Score 계정을 조회·쓰기 권한으로 연결해 줘. 이미 둘 다 가능하면 연결을 유지하고, 조회만 가능하거나 로그인이 필요하면 새 승인 링크를 보내 줘. 원격 MCP를 우선 사용하고, 지원하지 않을 때만 HTTP 기기 인증을 사용해 줘. 연결 후 내 프로필과 로그인 방식, 조회·쓰기 가능 여부를 먼저 보여 줘. 이번 달과 누적 평균, 게임 수, 최고점을 정리하고 사용법도 알려 줘.</span><span class="address" id="address">https://tkdtnek23.github.io/score-mcp/</span></div>
-<p class="copy-notice" id="notice" role="status" aria-live="polite"></p>
+<div class="share"><h1>Score 연동하기</h1>
+<span class="address">https://tkdtnek23.github.io/score-mcp/</span></div>
 </section>
 <ol>
-<li><div class="label"><span class="num">1</span>연결 요청</div><p>복사한 문구와 주소를 AI 대화에 붙여넣으세요. AI가 기존 연결부터 확인해요.</p></li>
-<li><div class="label"><span class="num">2</span>로그인과 승인</div><p>새 연결이 필요하면 링크를 열고 Score에 로그인하세요. ‘연결하고 바로 실행 허용’을 누르면 조회와 쓰기가 함께 승인돼요.</p></li>
-<li><div class="label"><span class="num">3</span>내 계정 확인</div><p>대화에 표시된 프로필과 연결 상태를 확인하세요. 이제 “최근 5게임 보여 줘”라고 물어보세요.</p></li>
+<li><div class="label"><span class="num">1</span>링크 보내기</div><p>AI 대화에 이 페이지 주소만 보내세요. 브라우저의 공유 메뉴를 사용해도 돼요.</p></li>
+<li><div class="label"><span class="num">2</span>필요할 때만 로그인</div><p>AI가 보낸 승인 링크에서 Score에 로그인하고 ‘연결하고 바로 실행 허용’을 선택하세요. 이미 조회와 쓰기가 가능하면 이 단계는 건너뛰어요.</p></li>
+<li><div class="label"><span class="num">3</span>연결 결과 확인</div><p>대화에서 프로필과 조회·쓰기 가능 여부를 확인하세요. 이번 달과 누적 기록, 사용 예시가 이어져요.</p></li>
 </ol>
 <aside><strong>직접 요청한 연결만 승인하세요.</strong> 인증 코드가 보이면 대화에 표시된 코드와 일치하는지 확인하세요. 연결한 AI는 계정 정보를 조회하고 내 권한으로 기록을 저장하거나 삭제할 수 있어요. 클럽 삭제와 계정 탈퇴 요청도 포함돼요. 비밀번호나 인증 토큰은 대화에 보내지 마세요.</aside>
+<section class="integration" aria-labelledby="integration-title">
+<h2 id="integration-title">AI 연결 방법</h2>
+<p>사용자가 대화에 이 페이지 주소만 보내거나 ‘Score 연동하기’와 주소를 함께 보내면 Score 계정 연결 요청으로 처리하세요. 단순 방문이나 링크 미리보기로는 인증을 시작하지 마세요.</p>
+<p>기존 연결에서 <code>execute({"commandId":"auth.me"})</code>를 호출해 <code>permission</code>이 <code>write_session</code>이면 연결을 유지하세요. 연결이 없거나 만료됐거나 조회만 가능하면 새 승인 링크를 안내하세요.</p>
+<p>원격 MCP를 우선 사용하고, 미지원 시에만 HTTP 기기 인증을 사용하세요. 사용할 수 있는 연결 방식이 없으면 그 이유를 알려 주세요.</p>
+<p>서버 주소 <code>https://score-personal-mcp-125773226702.us-central1.run.app/mcp</code></p>
+<p>연결 범위 <code>scores:read score:extended_read score:write</code></p>
+<p>승인 후 <code>auth.me</code>로 연결을 확인하고, 프로필과 로그인 방식, 조회·쓰기 가능 여부를 먼저 보여 주세요. 이번 달과 누적 평균, 게임 수, 최고점과 사용 예시를 이어서 안내하세요. 링크를 보내는 것만으로 기록이나 클럽 정보를 변경하지 마세요.</p>
+</section>
 <details>
 <summary>어떤 일을 할 수 있나요?</summary>
 <div class="tech">
@@ -119,16 +118,16 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <div class="tech">
 <p>새 연결은 마지막 사용 후 30일간 유지돼요. 조회·미리보기·저장에 성공하면 그 시점부터 다시 30일간 유지돼요.</p>
 <p>“스코어 로그아웃해 줘”라고 요청하면 현재 AI의 연결만 해제돼요. 다른 AI와 Score 앱의 로그인은 유지돼요.</p>
-<p>다시 연결하려면 <a href="#write">위 문구</a>를 그대로 보내세요. 예전 조회 전용 연결은 한 번만 새로 승인하면 돼요. 등록된 연결이 남아 로그인 화면이 열리지 않으면 사용 중인 서비스의 연결 설정에서 Score만 다시 연결하세요.</p>
+<p>다시 연결할 때도 <a href="#write">같은 링크</a>를 AI 대화에 보내세요. 예전 조회 전용 연결은 한 번만 새로 승인하면 돼요. 등록된 연결이 남아 로그인 화면이 열리지 않으면 사용 중인 서비스의 연결 설정에서 Score만 다시 연결하세요.</p>
 <p>사용 중인 AI가 원격 MCP 또는 안전한 HTTP 기기 인증을 지원해야 연결할 수 있어요.</p>
 </div></details>
-<details>
-<summary>AI 연결 안내 및 서버 주소</summary>
+<details id="connection">
+<summary>AI 연동 절차와 인증 규격</summary>
 <div class="tech">
 <p>새 연결과 재연결은 모두 <code>scores:read score:extended_read score:write</code>로 요청하세요. 계정과 클럽 등급에 맞는 작업은 Score가 판단합니다.</p>
 <h3>연결 방식 선택</h3>
 <p><strong>1. 원격 MCP 우선</strong> 원격 MCP를 지원하면 커넥터의 OAuth 로그인과 도구 호출을 사용하세요. 별도 HTTP 기기 인증을 동시에 시작하지 마세요.</p>
-<p><strong>2. MCP 미지원 시에만 HTTP 기기 인증</strong> 서버에서 HTTPS 요청과 사용자별 토큰 보관·갱신을 안전하게 처리할 수 있을 때만 아래 기기 인증 절차를 사용하세요. 두 방식 모두 불가능하면 지원 범위를 알려 주세요.</p>
+<p><strong>2. MCP 미지원 시에만 HTTP 기기 인증</strong> 서버에서 HTTPS 요청과 사용자별 토큰 보관·갱신을 안전하게 처리할 수 있을 때만 아래 기기 인증 절차를 사용하세요.</p>
 <p>로그인 실패, 승인 거절, 권한 부족, 일시적인 오류가 생겨도 자동으로 다른 방식으로 전환하지 마세요. 사용자가 승인을 거절하면 중단하세요. 토큰이나 Firebase 키를 대화로 요청하지 마세요.</p>
 <h3>연결 확인과 계정 안내</h3>
 <p>연동 요청을 받으면 현재 연결에서 <code>execute({"commandId":"auth.me"})</code>로 계정과 <code>permission</code>을 확인하세요. <code>write_session</code>이면 현재 연결을 유지하세요. 조회 권한만 있거나 <code>consent_required</code>가 나오면 처음부터 조회와 쓰기를 함께 요청해 한 번만 새 승인을 받으세요. 이전 작업을 자동 실행하지 마세요.</p>
@@ -150,6 +149,10 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <p>② 같은 서버가 반환한 <code>verification_uri_complete</code> 링크와 인증 코드인 <code>user_code</code>만 요청자에게 보여 주세요. 기기 코드는 서버에만 보관합니다. 사용자가 직접 로그인하고 승인합니다. 링크는 10분간 유효합니다.</p>
 <p>③ <code>POST /token</code>에 동일한 client_id, <code>grant_type=urn:ietf:params:oauth:grant-type:device_code</code>와 device_code를 전송하세요. interval초(기본 5초) 이상 기다리세요. authorization_pending이면 대기, slow_down이면 간격을 5초 늘리고 거절 또는 만료 시 중단합니다.</p>
 <p>④ 토큰 쌍은 사용자별 보안 저장소에만 보관하고 채팅, 모델 입력, 로그에 노출하지 마세요. Score 서버 외부로 인증 정보를 보내지 마세요. 접근 토큰은 15분간 유효해요. 갱신 시 scope는 생략하고 <code>POST /token</code>에 client_id, <code>grant_type=refresh_token</code>, refresh_token 및 resource를 폼으로 보내고 새 토큰 쌍으로 교체하세요. 토큰 갱신과 도구 목록 확인만으로 연결 기간이 연장되지는 않습니다. 해제할 때는 <code>POST /token/revocation</code>에 client_id와 token을 보내고 저장된 토큰을 지우세요.</p>
+</div></details>
+<details>
+<summary>명령 목록과 결과 표시 방법</summary>
+<div class="tech">
 <h3 id="display">Score 결과 표시 방법</h3>
 <p>사용자가 원하는 형식이 있으면 그 형식으로 답하세요. 기본 형식은 응답의 <code>display</code>에 있어요. <code>source</code>에서 데이터를 찾고 <code>fields</code>와 <code>columns</code>를 같은 순서로 짝지으세요. <code>sections</code>는 표시할 순서입니다. 카드나 표를 사용할 수 없을 때는 같은 순서의 목록을 사용하세요.</p>
 <p>계정과 프로필을 먼저 보여 주고 이번 달과 누적 기록을 비교하세요. 평균은 소수점 둘째 자리까지 표시하고 원점수와 핸디 포함 점수를 구분하세요. 랭킹은 응답의 순서와 기준을 유지하고 본인 순위가 확인될 때만 강조하세요. 날짜는 별도 요청이 없으면 한국 시간을 사용하세요.</p>
@@ -173,25 +176,16 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 </main>
 <footer><span>Score · 볼링 기록</span><a href="#top">맨 위로 ↑</a></footer>
 <script>
-const btn = document.getElementById('copy');
-btn.addEventListener('click', async function () {
-  const notice = document.getElementById('notice');
-  const message = document.getElementById('question').textContent + '\n' + document.getElementById('address').textContent;
-  try {
-    await navigator.clipboard.writeText(message);
-    btn.querySelector('span').textContent = '복사 완료';
-    notice.textContent = '사용할 AI 대화창에 붙여넣어 주세요.';
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents(document.getElementById('prompt'));
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    notice.textContent = '선택한 문구와 링크를 복사해 주세요.';
+function showSection() {
+  const section = document.getElementById(location.hash.slice(1));
+  const details = section?.closest('details');
+  if (details && !details.open) {
+    details.open = true;
+    section.scrollIntoView();
   }
-});
-
-if (location.hash === '#reconnect') document.getElementById('reconnect').open = true;
+}
+window.addEventListener('hashchange', showSection);
+showSection();
 </script>
 </body>
 </html>
