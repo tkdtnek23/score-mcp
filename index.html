@@ -99,7 +99,7 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 </section>
 <ol>
 <li><div class="label"><span class="num">1</span>연결 요청</div><p>복사한 문구를 보낸 뒤 AI가 안내하는 연결 링크를 여세요.</p></li>
-<li><div class="label"><span class="num">2</span>카카오 로그인</div><p>비교 코드가 보이면 대화와 같은지 확인하세요. Score에 가입한 계정으로 로그인하세요.</p></li>
+<li><div class="label"><span class="num">2</span>카카오 로그인</div><p>인증 코드가 보이면 대화에 표시된 코드와 같은지 확인하세요. Score 앱에서 쓰는 카카오 계정으로 로그인하세요.</p></li>
 <li><div class="label"><span class="num">3</span>내 기록 조회 허용</div><p>직접 요청한 연결만 승인하세요. 대화로 돌아가 “지난달 평균은 몇 점이야?”라고 물어보세요.</p></li>
 </ol>
 <aside><strong>연결 전에 확인하세요.</strong> 승인한 AI가 최대 30일 동안 내 최근 30게임과 월별·누적 통계를 조회할 수 있어요. 기록을 추가하거나 변경할 수 없어요. 이 페이지에서는 로그인 정보를 받지 않아요. 비밀번호, API 키, 토큰은 채팅에 보내지 마세요. 연결 가능 여부는 AI 서비스와 계정 설정에 따라 달라요.</aside>
@@ -115,7 +115,7 @@ ol{grid-template-columns:1fr;gap:16px;margin:8px 3px 24px}li p{margin:4px 0 0 35
 <p>서버 기준 주소<br><code>https://score-personal-mcp-125773226702.us-central1.run.app</code></p>
 <p>서버 간 HTTPS 요청, 사용자별 비밀 저장소, 토큰 교체가 지원되는 경우에만 OAuth 기기 승인(RFC 8628)을 사용하세요. 피클은 <code>client_id=score-pickle</code>, 닷츠는 <code>client_id=score-dots</code>, 그 외는 <code>client_id=score-agent</code>입니다.</p>
 <p>① <code>POST /device/auth</code>에 <code>client_id</code>, <code>scope=scores:read</code>, <code>resource=https://score-personal-mcp-125773226702.us-central1.run.app/mcp</code>를 폼 전송하세요. 모든 POST 인증 요청은 <code>application/x-www-form-urlencoded</code>입니다.</p>
-<p>② 같은 서버가 반환한 <code>verification_uri_complete</code> 링크와 비교용 <code>user_code</code>만 요청자에게 보여 주세요. 기기 코드는 서버에만 보관합니다. 사용자가 직접 로그인하고 승인합니다. 링크는 10분간 유효합니다.</p>
+<p>② 같은 서버가 반환한 <code>verification_uri_complete</code> 링크와 인증 코드인 <code>user_code</code>만 요청자에게 보여 주세요. 기기 코드는 서버에만 보관합니다. 사용자가 직접 로그인하고 승인합니다. 링크는 10분간 유효합니다.</p>
 <p>③ <code>POST /token</code>에 동일한 client_id, <code>grant_type=urn:ietf:params:oauth:grant-type:device_code</code>와 device_code를 전송하세요. interval초(기본 5초) 이상 기다리세요. authorization_pending이면 대기, slow_down이면 간격을 5초 늘리고 거절 또는 만료 시 중단합니다.</p>
 <p>④ 토큰 쌍은 사용자별 Vault에만 보관하고 채팅, 모델 입력, 로그에 노출하지 마세요. Score 서버 외부로 인증 정보를 보내지 마세요. 15분 후 갱신 시 <code>POST /token</code>에 client_id, <code>grant_type=refresh_token</code>, refresh_token 및 resource를 폼으로 보내고 새 토큰 쌍으로 교체하세요. 해제할 때는 <code>POST /token/revocation</code>에 client_id와 token을 보내고 저장된 토큰을 지우세요.</p>
 <h3>조회하기</h3>
