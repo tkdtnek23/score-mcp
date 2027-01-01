@@ -17,7 +17,10 @@
 :root{color-scheme:light;--ink:#15234a;--blue:#2547cd;--muted:#52617b;--rule:#dce1eb;--mint:#d5fb75}
 *{box-sizing:border-box}
 html{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#f6f7fb;word-break:keep-all;line-height:1.6}
-body,p,h1,h2,h3,ol,ul{margin:0}
+body,p,h1,h2,h3,.web-check{display:flex;align-items:center;gap:10px 18px;justify-content:space-between;flex-wrap:wrap;margin-top:22px;padding:16px 18px;border-radius:16px;background:#eaf0ff}
+.web-check p{font-size:15px;color:#34466a;line-height:1.55;flex:1 1 225px;margin:0}
+.web-check a{display:inline-flex;align-items:center;min-height:42px;padding:9px 15px;background:white;border:1px solid #cedaf9;border-radius:22px;font-weight:700;font-size:14px;color:#2046b0;text-decoration:none}
+ol,ul{margin:0}
 main,header,footer{width:min(936px,calc(100% - 40px));margin:auto}
 header,footer,.label,.brand{display:flex;align-items:center}
 header,footer{justify-content:space-between}
@@ -53,6 +56,7 @@ ol p{font-size:15px;color:var(--muted);margin:8px 0 0;letter-spacing:-.2px}
 details{border-top:1px solid var(--rule);font-size:14px;color:#465574;scroll-margin-top:16px}
 summary{padding:17px 4px;cursor:pointer;color:var(--ink);font-weight:680;font-size:16px;letter-spacing:-.3px}
 details p{margin:0 4px 14px}
+details code{display:block;overflow-wrap:anywhere;user-select:all;margin:0 4px 14px;padding:12px;background:#f3f6fc;border-radius:10px;color:#233c71;font-size:13px}
 details a,footer a{color:var(--blue);text-underline-offset:3px}
 footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding:22px 4px 36px;gap:15px;flex-wrap:wrap}
 footer nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px 21px}
@@ -129,6 +133,10 @@ footer nav{gap:2px 14px}
 <li><div class="label"><span class="num">2</span>Score에 로그인하기</div><p>AI가 보내 준 링크에서 로그인한 뒤 ‘연결하고 바로 실행 허용’을 누르세요.</p></li>
 <li><div class="label"><span class="num">3</span>내 기록 살펴보기</div><p>연결되면 최근 3개월간의 평균 점수가 대화창에 나와요. 20게임을 넘게 쳤다면 마지막 20게임으로 계산해요.</p></li>
 </ol>
+<div class="web-check">
+<p>AI가 로그인 링크를 만들지 못하면 브라우저에서 직접 연결 상태와 최근 평균을 확인할 수 있어요.</p>
+<a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">브라우저에서 내 평균 확인하기</a>
+</div>
 </section>
 <section class="guide" aria-labelledby="display">
 <h2 id="display">이렇게 말해 보세요</h2>
@@ -149,14 +157,22 @@ footer nav{gap:2px 14px}
 <details id="reconnect">
 <summary>로그아웃하거나 다시 연결하려면 어떻게 하나요?</summary>
 <p>“스코어 로그아웃해 줘”라고 말하면 지금 대화 중인 AI와의 연결만 끊어져요. Score 앱과 다른 AI의 로그인 상태는 유지돼요.</p>
-<p>사용 중 401 오류가 계속되면 AI의 연결 설정에서 사용하던 Score 계정만 다시 연결하세요. 다른 계정은 그대로 두세요.</p>
+<p>사용 중 연결이 자꾸 끊기면 AI의 연결 설정에서 사용하던 Score 계정만 다시 연결하세요. 다른 계정은 그대로 두세요.</p>
 <p>저장이나 삭제 도중 연결이 끊겼다면 다시 요청하기 전에 결과를 먼저 확인하세요.</p>
 <p>Score를 AI에서 30일 동안 사용하지 않으면 연결이 만료돼요. 재연결 메뉴가 없으면 <a href="#write">이 링크</a>를 AI에 보내고 Score에 로그인하세요.</p>
+</details>
+<details id="connector">
+<summary>AI가 서버 주소를 물어보면 어떻게 하나요?</summary>
+<p>AI의 커넥터 설정에서 새 연결을 추가하고 아래 주소를 입력하세요.</p>
+<code>https://score-personal-mcp-125773226702.us-central1.run.app/mcp</code>
+<p>로그인 방법은 OAuth를 선택하세요. 자동 등록(DCR) 옵션이 있다면 선택한 뒤, Score에 로그인하고 연결을 승인하세요.</p>
+<p>사용 중인 AI에 커넥터 설정이 없다면 <a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">브라우저에서 직접 확인</a>할 수 있어요.</p>
 </details>
 <details>
 <summary>로그인 화면이 열리지 않으면 어떻게 하나요?</summary>
 <p>AI의 연결 설정에서 Score를 찾아 다시 연결해 보세요. 이전에 조회만 허용했다면 ‘연결하고 바로 실행 허용’을 선택하세요.</p>
-<p>일부 AI는 링크를 열거나 외부 계정을 연결하는 기능을 지원하지 않아요.</p>
+<p>AI에 전용 브라우저가 있다면 <a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">Score 연결 화면</a>을 열고 로그인 링크를 만들어 달라고 요청하세요. 확인 번호를 대조하고 승인한 뒤, 처음 링크를 만든 브라우저에서 ‘승인 후 연결 확인’을 누르면 돼요.</p>
+<p>내 브라우저에서 직접 시작하면 이 브라우저에서만 기록을 볼 수 있어요. 대화에 자동으로 연결되지는 않아요. 최근 5게임과 누적 기록, 내 클럽도 확인할 수 있어요.</p>
 </details>
 </main>
 <footer>
