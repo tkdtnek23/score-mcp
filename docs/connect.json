@@ -71,7 +71,9 @@
       ],
       "claude": {
         "settings_url": "https://claude.ai/customize/connectors",
-        "setup": "Claude에 Score가 아직 등록되지 않았으면 커넥터 설정에서 + Add → Add custom connector를 선택하고 원격 MCP 주소를 입력하도록 안내하세요. OAuth → Automatic registration (DCR) → Add → Connect 순서로 진행하세요. 조직 계정은 관리자 등록이 먼저 필요할 수 있습니다. 연결 후 현재 대화에서 Score를 켜고 연결 상태를 확인하세요.",
+        "add_url": "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Score&connectorUrl=https%3A%2F%2Fscore-personal-mcp-125773226702.us-central1.run.app%2Fmcp",
+        "display_name": "Score",
+        "setup": "Claude에 아직 등록된 Score가 없으면 add_url을 “Claude에 Score 추가하기” 링크로 안내하세요. 입력된 이름이 Score인지, 서버 주소가 remote_mcp.url과 같은지 확인하세요. 추가 창이 열리지 않으면 settings_url에서 + Add → Add custom connector를 선택하고 주소를 입력한 뒤 표시 이름을 Score로 지정하세요. OAuth → Automatic registration (DCR) → Add → Connect 순서로 진행하세요. 조직 계정은 관리자 등록이 먼저 필요할 수 있습니다. 연결 후 현재 대화에서 Score를 켜고 연결 상태를 확인하세요. 동일한 주소로 등록한 커넥터가 있으면 표시 이름이 달라도 기존 연결을 사용하세요. 이름 변경을 위해 임의로 연결을 해제하거나 삭제하지 마세요.",
         "public_client_id": "score-claude",
         "redirect_uri": "https://claude.ai/api/mcp/auth_callback",
         "token_endpoint_auth_method": "none",
