@@ -195,7 +195,7 @@ html[lang="en"]{word-break:normal}
 <ol>
 <li>오른쪽 위에서 <strong>연동</strong>을 눌러 이 페이지를 뮤즈 대화에 보내세요. “Score를 맞춤 커넥터로 연결해 줘”라고 요청하세요.</li>
 <li>뮤즈에서 <strong>연결</strong>을 선택하고 Score에 로그인해 승인하세요. 주소를 물어보면 <a href="#connector">Score 서버 주소</a>를 입력하세요.</li>
-<li>이미 ‘추가됨’으로 표시되면 뮤즈에 “Score 연결 상태를 확인해 줘”라고 해 보세요.</li>
+<li>로그아웃했는데도 ‘추가됨’이 보이면 <a href="#logout">이전 연결을 목록에서 제거</a>한 뒤 Score를 다시 추가하세요.</li>
 </ol>
 </details>
 <details id="pickle" name="score-app">
@@ -276,8 +276,13 @@ html[lang="en"]{word-break:normal}
 </details>
 <details id="switch-account">
 <summary>다른 계정으로 바꾸고 싶어요.</summary>
-<p>사용 중인 앱에서 “Score 계정을 바꿔 줘”라고 요청하세요. 현재 연결이 해제되면 새 로그인 화면에서 사용할 계정을 선택하세요. 별도로 연결한 계정은 그대로 유지돼요.</p>
-<p>“Score에서 로그아웃해 줘”라고 하면 연결만 해제돼요. ChatGPT와 닷츠가 같은 연결을 쓴다면 두 곳에서 함께 로그아웃돼요. Score 앱의 기록은 지워지지 않아요.</p>
+<p>사용 중인 앱에 “Score 계정을 바꿔 줘”라고 요청하세요. <a href="#logout">이전 연결을 정리</a>한 뒤 새 로그인 화면에서 사용할 계정을 선택하세요. 따로 연결한 계정은 그대로 유지돼요.</p>
+</details>
+<details id="logout">
+<summary>로그아웃했는데 Score가 목록에 남아 있어요.</summary>
+<p>“Score에서 로그아웃해 줘”라고 요청하면 현재 연결이 끊겨요. 앱에서 커넥터를 자동으로 제거할 수 없으면 목록에 Score가 남을 수 있어요.</p>
+<p>앱 설정에서 커넥터나 플러그인 목록을 열어 보세요. 방금 로그아웃한 Score가 남아 있으면 그 항목만 제거하세요. 다시 로그인할 때는 <a href="#agents">앱별 연결 방법</a>에 따라 Score를 새로 추가하세요.</p>
+<p>ChatGPT와 닷츠가 같은 연결을 쓰면 두 곳에서 함께 로그아웃돼요. Score에 저장한 기록은 그대로 남아요.</p>
 </details>
 <details id="reconnect">
 <summary>연결이 끊겼어요. 어떻게 다시 연결하나요?</summary>
