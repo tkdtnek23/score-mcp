@@ -17,6 +17,7 @@ Score에서 클럽명과 원하는 범위를 지정해 요청하세요. 예를 �
 
 - 최신 명세를 먼저 확인하세요. 조회 명령에 `dryRun`을 보내지 마세요.
 - `execute`에서 `record.batch`에 `clubId`와 필요한 `fromDate`, `toDate`, `leagueId`, `seasonId`를 보내세요. 전체 범위면 날짜는 생략하세요. `next`가 있을 때만 같은 조건에 `before`로 이어서 조회하세요. `narrow_range`이면 기간을 겹치지 않게 나누세요. 회차마다 상세 조회를 반복하지 마세요.
+- 회차별 볼링장은 items[].place를 사용하세요. null이면 “장소 미지정”, placeUnavailable=true이면 “장소 확인 불가”로 표시하세요. 클럽 기본 장소로 대체하지 마세요. 보고서 records[].place에 장소명을 옮기고, 확인 불가일 때는 “장소 확인 불가”를 넣으세요.
 - `items[].games[].scores`의 `raw`는 원점수, `total`은 핸디 포함입니다. `excluded` 점수를 제외하고 회차 ID로 중복을 제거하세요. 리그·시즌은 `leagueName`과 `seasonName`을 사용하세요.
 - 각 페이지 안에서 `playerRef`로 `players`를 찾으세요. 여러 페이지와 연결된 선수는 `groupKey`로 묶고 `ranked`가 참인 선수만 순위에 넣으세요. 이름으로 병합하지 마세요. 최종 파일에는 `playerKey`, `groupKey`를 남기지 마세요.
 - 권한 오류, 조회 제한 또는 누락이 있으면 실패한 범위를 밝히고 전체 리포트가 완성됐다고 알리지 마세요. 기록이 없으면 조건과 함께 결과가 없다고 안내하세요. 임의의 예시 기록으로 대체하지 마세요.

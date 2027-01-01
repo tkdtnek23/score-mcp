@@ -4,7 +4,7 @@
     {
       "templateId": "club-report",
       "name": "클럽 리포트",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "클럽의 전체 기록이나 연도별·월별·지정 기간·시즌별·리그별 기록으로 개인 순위와 통계를 보여 주는 HTML 리포트",
       "keywords": [
         "클럽 리포트",
