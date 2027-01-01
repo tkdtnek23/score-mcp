@@ -106,7 +106,11 @@
       "steps": [
         "POST /device/auth에 client_id, scope=scores:read score:extended_read score:write, resource=https://score-personal-mcp-125773226702.us-central1.run.app/mcp를 폼으로 전송하세요. 인증 요청 형식은 application/x-www-form-urlencoded입니다.",
         "기기 연결이 필요한 경우에만 요청 당사자에게 verification_uri_complete를 “Score 연결하기” 링크로, user_code를 본인 대조용 “확인 번호”로 한 번만 보여 주세요. device_code는 서버에만 보관하세요. 사용자가 직접 로그인하고 승인합니다. 링크는 10분간 유효합니다.",
+        "device_code 교환과 refresh_token 갱신 모두 POST /token을 호출하기 전에 현재 실행 환경에서 해당 사용자의 보안 저장소(Vault 등)에 쓸 수 있는지 확인하세요. 키를 덮어쓸 수 있는지, 먼저 삭제해야 하는지도 확인하세요. 확인을 위해 기존 키를 지우지 마세요. 안전하게 저장할 수 없으면 호출을 중단하세요.",
+        "토큰 교환·갱신부터 저장까지 미리 테스트한 헬퍼 함수 하나로만 처리하세요. 매번 새 스크립트를 작성하지 마세요. 표준 입력 파이프를 쓰면 보내는 쪽과 읽는 쪽의 문자열·바이트 형식과 인코딩을 맞추세요. 토큰 값은 로그, 채팅, 모델 입력, 파일에 출력하지 마세요.",
         "POST /token에 동일한 client_id, grant_type=urn:ietf:params:oauth:grant-type:device_code와 device_code를 전송하세요. interval초(기본 5초) 이상 기다리세요. authorization_pending이면 대기, slow_down이면 간격을 5초 늘리고 거절 또는 만료 시 중단합니다.",
+        "헬퍼에서 응답을 메모리로만 받아 access_token, refresh_token, 만료 시각을 한 묶음으로 원자적으로 교체하세요. 기존 키 삭제가 꼭 필요하면 새 값을 검증한 뒤 같은 트랜잭션 안에서 삭제하고 저장하세요. 트랜잭션을 지원하지 않으면 새 버전에 두 토큰을 모두 저장하고 검증한 뒤 활성 버전을 한 번에 전환하세요. 두 토큰 모두 저장 성공(ok)이 확인돼야 다음 API를 호출하세요.",
+        "POST /token이 HTTP 200을 반환한 뒤 로컬 저장에 실패하면 즉시 중단하고 사용자에게 알리세요. 교환에 쓴 device_code나 갱신에 쓴 이전 refresh_token은 이미 소진됐으므로 절대 다시 보내지 마세요. 갱신 토큰을 재사용하면 token_reused로 해당 연결의 토큰 전체가 폐기될 수 있습니다. 저장소에 다시 쓸 수 있는지 확인한 뒤 POST /device/auth로 새 기기 인증 링크를 발급해 요청 당사자에게만 안내하세요.",
         "토큰 쌍은 사용자와 연결별로 분리된 보안 저장소에만 보관하고 채팅, 모델 입력, 로그에 노출하지 마세요. Score 서버 외부로 인증 정보를 보내지 마세요. 접근 토큰은 15분간 유효합니다. HTTP 기기 인증을 직접 관리할 때는 요청 직전에 해당 연결의 최신 토큰과 expires_in으로 계산한 만료 시각을 확인하세요. 갱신이 필요하면 연결별로 한 요청만 보내고 동시 요청은 결과를 공유하세요. 새 접근 토큰·갱신 토큰·만료 시각을 한 번에 저장하고 다음 요청의 Authorization 헤더를 새로 만드세요. 늦게 도착한 응답으로 더 최신 연결이나 로그아웃 상태를 덮어쓰지 마세요. 이미 사용한 갱신 토큰은 다시 보내지 마세요. 갱신 시 scope는 생략하고 POST /token에 client_id, grant_type=refresh_token, refresh_token 및 resource를 폼으로 보내고 새 토큰 쌍으로 교체하세요. 토큰 갱신과 도구 목록 확인만으로 연결 기간이 연장되지는 않습니다. 해제할 때는 POST /token/revocation에 client_id와 token을 보내고 저장된 토큰을 지우세요."
       ],
       "tool_calls": "원격 MCP 커넥터에서는 search와 execute를 직접 사용하세요. HTTP 기기 인증 방식에서는 Authorization: Bearer <access_token> 헤더를 포함해 POST /mcp의 JSON-RPC tools/call로 같은 도구를 호출하세요. 도구 목록이 예전 버전이면 새로고침하세요."
@@ -150,7 +154,8 @@
         "token_unavailable": "인증 정보를 확인할 수 없어요. action이 refresh_once인지 reconnect인지 확인하세요."
       },
       "fallback": "기존 연결에서 상태만 보이면 같은 요청을 반복하거나 auth.logout을 호출하지 마세요. 커넥터가 인증 단계에서 응답을 처리할 수 있으므로 서버 본문이 비었다거나 도구가 실행됐다고 단정하지 마세요. 새 인증 정보를 적용했다는 신호 없이 auth.me를 반복하지 마세요. 연결을 복구할 수 없으면 해당 계정의 재연결 링크를 한 번만 안내하세요. 통신 장애나 일시적 서버 오류에서는 연결을 유지하세요. 토큰·인증 코드를 사용자에게 요청하지 마세요.",
-      "renewal": "HTTP 기기 인증에서는 먼저 보안 저장소에서 최신 버전을 다시 읽으세요. 다른 요청이 먼저 갱신했으면 그 결과를 사용하세요. 응답이 유실됐을 때도 이미 사용했을 수 있는 갱신 토큰을 재전송하지 마세요. 같은 연결에서 유효한 정보로 복구할 수 없다면 재연결을 안내하세요.",
+      "renewal": "HTTP 기기 인증에서는 먼저 보안 저장소에서 최신 버전을 다시 읽으세요. 다른 요청이 먼저 갱신했으면 그 결과를 사용하세요. 응답이 유실됐을 때도 이미 사용했을 수 있는 갱신 토큰을 재전송하지 마세요. 같은 연결에서 유효한 정보로 복구할 수 없다면 재연결을 안내하세요. 토큰 교환·갱신과 저장에는 connection.http_device.steps를 따르세요.",
+      "reconnect_message": "사용자의 언어로 확인된 원인만 안내하세요. HTTP 200 이후 로컬 저장 실패 시 “이 앱에 연결 정보를 저장하지 못했어요. Score를 다시 연결해 주세요.” / “This app couldn’t save your connection. Please reconnect to Score.”라고 안내하세요. /token 응답에서 갱신 토큰 만료가 확인되면 “Score 연결이 만료됐어요.” / “Your Score connection has expired.”, 승인이 취소됐으면 “Score 연결 승인이 취소됐어요.” / “Access to Score was revoked.”라고 안내하고 재연결 방법을 알려 주세요. invalid_grant만으로 만료나 취소를 단정하지 마세요.",
       "user_message": "오류가 나면 원인과 사용자가 할 수 있는 조치만 안내하세요. 예를 들어 “Score 연결을 확인할 수 없어요. 사용 중인 계정만 다시 연결해 주세요.” 필요한 링크는 짧은 이름으로 보여 주세요. 카카오 응답 지연으로 연결하지 못하면 로그인 화면에서 “로그인 다시 시도”를 선택하도록 안내하세요."
     }
   },
@@ -197,7 +202,7 @@
       }
     },
     "description": "search({\"query\":\"내 기록\"})으로 명령을 찾고 commandId, paramsSchema, 권한과 입력 순서를 확인하세요. 전체 목록은 search({\"query\":\"*\",\"limit\":75})입니다.",
-    "catalog_version": "명세 1.12.0. 일반 MCP와 HTTP 호출 모두 search 및 execute 응답의 catalogVersion이나 Score-Catalog-Version 헤더를 확인하세요. 버전이 바뀌거나 오래된 도구 이름으로 실패하면 tools/list로 도구를 새로 확인하고 필요한 명령은 search로 갱신하세요. 명세 갱신에 재로그인은 필요하지 않습니다. MCP 통신 버전은 initialize로 별도 협상하세요. 401을 명세 버전 차이로 취급하지 마세요. 인증 복구 후 도구 설명이 오래된 경우에만 갱신하세요.",
+    "catalog_version": "명세 1.12.1. 일반 MCP와 HTTP 호출 모두 search 및 execute 응답의 catalogVersion이나 Score-Catalog-Version 헤더를 확인하세요. 버전이 바뀌거나 오래된 도구 이름으로 실패하면 tools/list로 도구를 새로 확인하고 필요한 명령은 search로 갱신하세요. 명세 갱신에 재로그인은 필요하지 않습니다. MCP 통신 버전은 initialize로 별도 협상하세요. 401을 명세 버전 차이로 취급하지 마세요. 인증 복구 후 도구 설명이 오래된 경우에만 갱신하세요.",
     "errors": [
       "HTTP 상태, MCP의 isError와 본문의 error, reason, action, message를 확인하세요. 사용자가 이해할 수 있게 원인과 다음 조치를 알려 주세요. 토큰이나 내부 식별자는 표시하지 마세요.",
       "search이면 최신 명세를 확인하세요. correct_input이면 fields와 issues에서 틀린 항목만 수정하세요. check_target이면 해당 목록에서 대상을 다시 확인하세요. check_permissions이면 클럽 등급과 권한을 확인하세요.",

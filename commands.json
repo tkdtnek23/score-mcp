@@ -533,12 +533,11 @@
       "mode": "read",
       "auth": "public",
       "risk": "low",
-      "summary": "클럽 검색 (updatedAt 내림차순, :recent/:member/:all/키워드 지원)",
+      "summary": "지역명이나 클럽명으로 클럽을 검색합니다.",
       "keywords": [
         "클럽검색",
         "검색",
         "찾기",
-        "recent",
         "search clubs",
         "find club",
         "discover"
@@ -548,7 +547,7 @@
         "properties": {
           "query": {
             "type": "string",
-            "description": "검색어 또는 :recent/:member/:all"
+            "description": "지역명 또는 클럽명"
           },
           "limit": {
             "type": "integer",
@@ -562,7 +561,7 @@
       },
       "responseUi": "card",
       "example": {
-        "query": ":recent",
+        "query": "분당",
         "limit": 20
       }
     },
