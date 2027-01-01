@@ -3,7 +3,7 @@
   "version": 1,
   "language": "ko",
   "homepage": "https://tkdtnek23.github.io/score-mcp/",
-  "purpose": "사용자가 대화에 이 페이지 주소만 보내거나 ‘Score 연동’과 주소를 함께 보내면 Score 계정 연결 요청으로 처리하세요. 단순 방문이나 링크 미리보기로는 인증을 시작하지 마세요.",
+  "purpose": "사용자가 대화에 이 페이지 주소만 보내거나 주소와 함께 ‘링크의 안내에 따라 Score 계정을 연동하고 연결 상태를 확인해 주세요.’ 또는 ‘Score 연동’을 보내면 Score 계정 연동과 연결 상태 확인을 요청한 것으로 처리하세요. 단순 방문이나 링크 미리보기로는 인증을 시작하지 마세요.",
   "connection": {
     "priority": [
       "remote_mcp",
