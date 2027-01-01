@@ -56,14 +56,29 @@ ol p{font-size:15px;color:var(--muted);margin:8px 0 0;letter-spacing:-.2px}
 details{border-top:1px solid var(--rule);font-size:14px;color:#465574;scroll-margin-top:16px}
 summary{padding:17px 4px;cursor:pointer;color:var(--ink);font-weight:680;font-size:16px;letter-spacing:-.3px}
 details p{margin:0 4px 14px}
-details code{display:block;overflow-wrap:anywhere;user-select:all;margin:0 4px 14px;padding:12px;background:#f3f6fc;border-radius:10px;color:#233c71;font-size:13px}
+details code{display:block;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;margin:0 4px 14px;padding:12px;background:#f3f6fc;border-radius:10px;color:#233c71;font-size:13px}
 details a,footer a{color:var(--blue);text-underline-offset:3px}
 footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding:22px 4px 36px;gap:15px;flex-wrap:wrap}
 footer nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px 21px}
 footer a{color:inherit;text-decoration:none;display:inline-block;padding-block:6px}
 footer a:hover{text-decoration:underline}
 footer strong{color:var(--ink)}
-#connection{margin-left:auto}
+.apps{border:1px solid #dfe5f0;border-radius:19px;background:white;margin-top:15px}
+.apps details:first-child{border-top:0}
+.apps summary{display:flex;align-items:center;gap:10px;min-height:55px;padding:14px 20px;font-size:16px}
+.apps summary::-webkit-details-marker{display:none}
+.apps summary:after{content:"";width:7px;height:7px;flex:none;border-right:2px solid #7381a0;border-bottom:2px solid #7381a0;transform:rotate(45deg);margin:-4px 3px 0 6px}
+.apps summary span{font-size:13px;font-weight:530;letter-spacing:-.2px;color:var(--muted);margin-left:auto;text-align:right}
+.apps details[open] summary{color:var(--blue)}
+.apps details[open] summary:after{transform:rotate(225deg);margin-top:4px;border-color:var(--blue)}
+.apps summary:hover{color:var(--blue)}
+.apps summary:focus-visible{outline-offset:-3px;border-radius:10px}
+.apps ol{display:block;font-size:15px;margin:0;padding:0 22px 18px 42px;list-style:decimal;line-height:1.7;letter-spacing:-.16px;overflow-wrap:anywhere}
+.apps li+li{margin-top:9px}
+.apps li::marker{color:var(--blue);font-weight:680}
+.apps li strong{font-weight:670;color:var(--ink)}
+#agents,#browser{scroll-margin-top:18px}
+.questions{margin:0 4px 16px}
 @media(max-width:760px){
 .examples li{padding:15px;gap:11px}
 .examples p{font-size:15px}
@@ -84,7 +99,11 @@ ol p{margin:4px 0 0 35px;font-size:14px}
 summary{padding:15px 1px;font-size:15px}
 footer{padding:14px 0 25px;gap:6px;align-items:flex-start;flex-direction:column}
 footer nav{gap:2px 14px}
-#connection{margin-left:0}
+.apps summary{min-height:51px;font-size:15px;padding:13px 14px;gap:7px}
+.apps summary span{font-size:12px}
+.apps ol{font-size:14px;padding:0 15px 16px 35px}
+footer nav{width:100%;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:3px 12px}
+footer a:nth-child(even){text-align:right}
 }
 @media(max-width:400px){.art{height:101px;right:-32px}}
 @media(max-width:345px){.art{height:80px;right:-29px}.hero{padding-inline:17px}h1{font-size:24px}}
@@ -129,12 +148,73 @@ footer nav{gap:2px 14px}
 <h2 id="start">시작하기</h2>
 <p class="intro">Score는 로그인 후에만 이용할 수 있어요.</p>
 <ol>
-<li><div class="label"><span class="num">1</span>AI에 링크 보내기</div><p>오른쪽 위 ‘공유’를 누르고 평소 쓰는 AI를 선택하세요.</p></li>
-<li><div class="label"><span class="num">2</span>Score에 로그인하기</div><p>AI가 보내 준 링크에서 로그인한 뒤 ‘연결하고 바로 실행 허용’을 누르세요.</p></li>
-<li><div class="label"><span class="num">3</span>내 기록 살펴보기</div><p>연결되면 최근 3개월간의 평균 점수가 대화창에 나와요. 20게임을 넘게 쳤다면 마지막 20게임으로 계산해요.</p></li>
+<li><div class="label"><span class="num">1</span>사용할 AI 선택하기</div><p>아래에서 앱별 연결 방법을 확인하세요. 링크를 보낼 때는 오른쪽 위 ‘공유’를 누르세요.</p></li>
+<li><div class="label"><span class="num">2</span>Score에 로그인하기</div><p>Score 로그인 화면에서 연결할 계정과 요청한 앱을 확인하고 승인하세요.</p></li>
+<li><div class="label"><span class="num">3</span>내 기록 살펴보기</div><p>최근 3개월간의 원점수 평균을 확인하세요. 20게임을 넘게 쳤다면 마지막 20게임으로 계산해요.</p></li>
 </ol>
-<div class="web-check">
-<p>AI가 로그인 링크를 만들지 못하면 브라우저에서 직접 연결 상태와 최근 평균을 확인할 수 있어요.</p>
+</section>
+<section class="guide" aria-labelledby="agents">
+<h2 id="agents">앱별 연결 방법</h2>
+<div class="apps">
+<details id="muse" name="score-app">
+<summary>뮤즈<span>맞춤 커넥터</span></summary>
+<ol>
+<li>오른쪽 위 <strong>공유</strong>를 눌러 이 페이지를 뮤즈 대화에 보내세요. “Score를 맞춤 커넥터로 연결해 줘”라고 요청하세요.</li>
+<li>뮤즈에서 <strong>연결</strong>을 선택하고 Score에 로그인해 승인하세요. 주소를 물어보면 <a href="#connector">Score 서버 주소</a>를 입력하세요.</li>
+<li>이미 ‘추가됨’으로 표시되면 뮤즈에 “Score 연결 상태를 확인해 줘”라고 해 보세요.</li>
+</ol>
+</details>
+<details id="pickle" name="score-app">
+<summary>피클<span>대화에서 승인</span></summary>
+<ol>
+<li>피클에 이 페이지를 공유하고 “Score에 연결해 줘”라고 요청하세요.</li>
+<li>피클이 보낸 로그인 링크를 여세요. 확인 번호가 대화에 나온 번호와 같으면 로그인하고 승인하세요.</li>
+<li>피클 대화로 돌아와 “연결 상태를 확인해 줘”라고 하세요. 로그인 링크가 나오지 않으면 <a href="#browser">내 브라우저에서 직접 확인</a>할 수 있어요.</li>
+</ol>
+</details>
+<details id="claude" name="score-app">
+<summary>Claude<span>커넥터 추가</span></summary>
+<ol>
+<li><a href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Score&amp;connectorUrl=https%3A%2F%2Fscore-personal-mcp-125773226702.us-central1.run.app%2Fmcp" rel="noreferrer">Claude에 Score 추가하기</a>를 열고 이름이 <strong>Score</strong>인지 확인하세요. 이미 같은 주소를 추가했다면 기존 커넥터를 사용하세요.</li>
+<li>추가 창이 열리지 않으면 <a href="https://claude.ai/customize/connectors" rel="noreferrer">커넥터 설정</a>에서 <strong>＋ 추가 → 사용자 지정 커넥터 추가</strong>를 선택하고 <a href="#connector">Score 서버 주소</a>를 입력하세요.</li>
+<li>로그인 방식은 <strong>OAuth</strong>, 등록 방식은 <strong>자동 등록(DCR)</strong>을 선택하세요. 추가 후 <strong>연결</strong>을 눌러 로그인하고 대화에서 Score를 켜세요.</li>
+</ol>
+</details>
+<details id="chatgpt" name="score-app">
+<summary id="dots">ChatGPT · 닷츠(Dots)<span>플러그인 공유</span></summary>
+<ol>
+<li>같은 계정이라면 ChatGPT에서 한 번만 연결하면 돼요. <a href="https://chatgpt.com/plugins" rel="noreferrer">ChatGPT 웹의 플러그인</a>에서 Score를 먼저 찾아보세요.</li>
+<li>목록에 없다면 <strong>＋ → 맞춤 MCP 서버 추가</strong>를 선택하세요. 이름은 <strong>Score</strong>, 주소는 <a href="#connector">Score 서버 주소</a>, 인증 방식은 <strong>OAuth</strong>로 지정하세요.</li>
+<li>플러그인을 만들고 설치한 뒤 Score에 로그인하세요. ChatGPT에서는 <strong>@Score</strong>를 선택하고, 닷츠에서는 “Score 연결 상태를 확인해 줘”라고 하세요.</li>
+<li>추가 메뉴가 없거나 닷츠에서 플러그인이 보이지 않으면 계정과 워크스페이스 권한을 확인하세요. 닷츠에서 따로 로그인할 필요는 없어요.</li>
+</ol>
+</details>
+<details id="codex" name="score-app">
+<summary>Codex<span>MCP 서버 추가</span></summary>
+<ol>
+<li>컴퓨터의 Codex에서 <strong>설정 → MCP 서버 → 서버 추가</strong>를 여세요.</li>
+<li>이름은 <strong>Score</strong>, 연결 방식은 <strong>Streamable HTTP</strong>로 선택하고 <a href="#connector">Score 서버 주소</a>를 입력하세요.</li>
+<li>저장하고 재시작한 뒤 Score 옆의 <strong>인증</strong>을 누르세요. 같은 컴퓨터에서 브라우저 로그인을 마치고 Codex로 돌아와 “Score 연결 상태를 확인해 줘”라고 하세요.</li>
+</ol>
+</details>
+<details id="bird" name="score-app">
+<summary>버드<span>버드 브라우저</span></summary>
+<ol>
+<li>버드에 <a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">Score 연결 화면</a>의 주소를 보내고 “버드 브라우저에서 이 페이지를 열고 로그인 링크를 만들어 줘”라고 요청하세요.</li>
+<li>버드가 보여 준 <strong>Score 로그인</strong> 링크에서 확인 번호를 대조하고 직접 승인하세요. 처음 링크를 만든 버드 브라우저에서 <strong>승인 후 연결 확인</strong>을 선택하세요.</li>
+<li>버드가 화면을 조작할 수 없다면 <a href="#browser">내 브라우저에서 직접 확인</a>하세요.</li>
+</ol>
+</details>
+<details id="gemini" name="score-app">
+<summary>Gemini<span>브라우저에서 확인</span></summary>
+<ol>
+<li>현재 한국에서는 Gemini에 맞춤 앱을 추가할 수 없어요. <a href="#browser">내 브라우저에서 Score에 로그인</a>해 연결 상태와 평균을 확인하세요.</li>
+<li>이 방법으로는 Gemini가 내 기록에 접근할 수 없어요. 분석이 필요하면 점수처럼 공유할 내용만 직접 보내세요. <a href="https://support.google.com/gemini/answer/17209137?hl=ko" rel="noreferrer">Google 지원 조건 보기</a></li>
+</ol>
+</details>
+</div>
+<div class="web-check" id="browser">
+<p>‘로그인 링크 만들기’를 눌러 로그인하고 처음 화면에서 ‘승인 후 연결 확인’을 누르세요. 이 방법으로는 AI에 내 기록이 공유되지 않아요.</p>
 <a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">브라우저에서 내 평균 확인하기</a>
 </div>
 </section>
@@ -147,6 +227,7 @@ footer nav{gap:2px 14px}
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Zm0 2H3v1a5 5 0 0 0 4 5m10-6h4v1a5 5 0 0 1-4 5m-5 3v5m-4 2h8"/></svg><div><h3>클럽 순위</h3><p>“이번 달 우리 클럽 순위 보여 줘.”</p></div></li>
 </ul>
 </section>
+<h2 class="questions">자주 묻는 질문</h2>
 <details>
 <summary>AI가 내 기록을 바꿀 수도 있나요?</summary>
 <p>네. 연결을 승인하면 AI가 새 점수를 저장하거나 기존 기록을 수정할 수 있어요.</p>
@@ -156,16 +237,16 @@ footer nav{gap:2px 14px}
 </details>
 <details id="reconnect">
 <summary>로그아웃하거나 다시 연결하려면 어떻게 하나요?</summary>
-<p>“스코어 로그아웃해 줘”라고 말하면 지금 대화 중인 AI와의 연결만 끊어져요. Score 앱과 다른 AI의 로그인 상태는 유지돼요.</p>
+<p>“스코어 로그아웃해 줘”라고 하면 지금 사용하는 연결이 해제돼요. ChatGPT와 닷츠가 같은 연결을 쓰고 있다면 두 곳에서 함께 로그아웃돼요. Score 앱과 별도로 연결한 계정은 그대로 유지돼요.</p>
 <p>사용 중 연결이 자꾸 끊기면 AI의 연결 설정에서 사용하던 Score 계정만 다시 연결하세요. 다른 계정은 그대로 두세요.</p>
 <p>저장이나 삭제 도중 연결이 끊겼다면 다시 요청하기 전에 결과를 먼저 확인하세요.</p>
-<p>Score를 AI에서 30일 동안 사용하지 않으면 연결이 만료돼요. 재연결 메뉴가 없으면 <a href="#write">이 링크</a>를 AI에 보내고 Score에 로그인하세요.</p>
+<p>Score를 AI에서 30일 동안 사용하지 않으면 연결이 만료돼요. 재연결 메뉴가 없으면 <a href="#agents">앱별 연결 방법</a>에 따라 다시 로그인하세요.</p>
 </details>
 <details id="connector">
 <summary>AI가 서버 주소를 물어보면 어떻게 하나요?</summary>
-<p>AI의 커넥터 설정에서 새 연결을 추가하고 아래 주소를 입력하세요. 이름은 <strong>Score</strong>로 지정하면 목록에서 찾기 쉬워요.</p>
+<p>이름은 <strong>Score</strong>로 입력하세요. 아래 주소를 길게 눌러 복사한 뒤 서버 주소 칸에 붙여 넣으세요.</p>
 <code>https://score-personal-mcp-125773226702.us-central1.run.app/mcp</code>
-<p>로그인 방법은 OAuth를 선택하세요. 자동 등록(DCR) 옵션이 있다면 선택한 뒤, Score에 로그인하고 연결을 승인하세요.</p>
+<p>로그인 방법을 묻는다면 OAuth를 선택하세요. 자동 등록(DCR) 옵션이 있으면 선택하고 <a href="#agents">사용하는 앱</a>에서 연결을 마치세요.</p>
 <p>사용 중인 AI에 커넥터 설정이 없다면 <a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">브라우저에서 직접 확인</a>할 수 있어요.</p>
 </details>
 <details>
@@ -182,7 +263,6 @@ footer nav{gap:2px 14px}
 <a href="https://tkdtnek23.github.io/score-privacy/licenses.html">오픈소스 라이선스</a>
 <a href="https://tkdtnek23.github.io/score-privacy/support.html">고객 지원</a>
 </nav>
-<a id="connection" rel="describedby" type="application/json" href="https://tkdtnek23.github.io/score-mcp/connect.json">AI 연동 명세 (JSON)</a>
 </footer>
 <script>
 const shareButton = document.getElementById('share-link');
@@ -225,9 +305,9 @@ shareButton.hidden = false;
 function showSection() {
   const section = document.getElementById(location.hash.slice(1));
   const details = section?.closest('details');
-  if (details && !details.open) {
+  if (details) {
     details.open = true;
-    section.scrollIntoView();
+    details.scrollIntoView();
   }
 }
 window.addEventListener('hashchange', showSection);
