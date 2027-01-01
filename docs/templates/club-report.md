@@ -1,4 +1,4 @@
-# Score 클럽 리포트 · 에이전트용 템플릿 1.2.0
+# Score 클럽 리포트 · 에이전트용 템플릿 1.2.1
 
 Score에서 클럽명과 원하는 범위를 지정해 리포트를 요청하세요. 예를 들어 “우리 클럽의 10월 정기전 리포트를 만들어 줘”라고 하면 됩니다. 범위는 전체, 연도, 월, 기간, 시즌, 리그로 지정할 수 있습니다. 완성된 파일을 열면 제목 아래에 요청 범위가 표시되고 그 안의 모든 기록이 바로 보입니다.
 
@@ -24,12 +24,12 @@ Score에서 클럽명과 원하는 범위를 지정해 리포트를 요청하세
 
 ### 3. 리포트 데이터 정리
 
-- 아래 JSON은 형식 예시입니다. 수치는 반드시 조회한 원점수로 바꾸세요. `asOf`는 조회일, `scope`는 “2026년 10월 · 정기전”처럼 사용자가 요청한 범위입니다. 클럽 이름, 필요한 표시 이름, 장소명, 게임 번호와 점수만 포함하세요. 날짜는 YYYY-MM-DD 또는 밀리초 단위 타임스탬프입니다.
+- 아래 JSON은 형식 예시입니다. 수치는 반드시 조회한 원점수로 바꾸세요. “2026년 10월 · 정기전”처럼 사용자가 요청한 범위를 `scope`에 적으세요. 클럽 이름, 필요한 표시 이름, 장소명, 게임 번호와 점수만 포함하세요. 날짜는 YYYY-MM-DD 또는 밀리초 단위 타임스탬프입니다.
 - 결과 파일에서는 원본 ID를 제거합니다. 같은 선수에게는 파일 전체에서 같은 임시 키를 쓰세요. 회차·시즌·리그 ID도 파일 안에서만 쓰는 임시 키로 일관되게 바꾸세요. 시즌이나 리그를 지정하지 않았다면 해당 필드를 생략하세요. 표시 이름이 없으면 임시 별칭을 쓰세요. 토큰, 원본 UID, 원본 응답, 연락처, 메모, 사진 주소와 위치 좌표는 포함하지 마세요.
 - `score`는 핸디캡을 뺀 원점수입니다. 0점은 그대로 두고 결석한 경우에는 점수 행을 생략하세요. 게임별 원래 순서와 `gameNumber`를 유지하세요.
 
 ```json
-{"club":"예시 클럽","scope":"2026년 10월 · 정기전","asOf":"2026-10-31","seasons":[{"seasonId":"s1","name":"가을 시즌"}],"leagues":[{"leagueId":"l1","name":"정기전"}],"records":[{"recordId":"r1","date":"2026-10-10","seasonId":"s1","leagueId":"l1","place":"예시 볼링장","games":[{"gameNumber":1,"scores":[{"playerKey":"p1","name":"선수 A","score":180}]}]}]}
+{"club":"예시 클럽","scope":"2026년 10월 · 정기전","seasons":[{"seasonId":"s1","name":"가을 시즌"}],"leagues":[{"leagueId":"l1","name":"정기전"}],"records":[{"recordId":"r1","date":"2026-10-10","seasonId":"s1","leagueId":"l1","place":"예시 볼링장","games":[{"gameNumber":1,"scores":[{"playerKey":"p1","name":"선수 A","score":180}]}]}]}
 ```
 
 ### 4. 파일 생성
@@ -48,7 +48,7 @@ const html = template.replace('__SCORE_REPORT_JSON__', () => safeJSON);
 
 - 기간·시즌·리그는 조회할 때 정하세요. 다른 범위가 필요하면 해당 조건으로 다시 조회해 새 파일을 만드세요.
 - 순위 아래에는 기록이 있는 모든 선수의 평균, 최고·최저 점수, 총핀, 참석 횟수, 그래프와 게임별 점수가 나옵니다. 순위에서 이름을 누르면 해당 기록으로 이동합니다.
-- 평균, 하이게임, 총핀, 참석 중 하나를 선택하면 순위와 개인 기록이 함께 정렬됩니다. 인쇄하거나 PDF로 저장할 때도 현재 순서대로 전원이 포함됩니다.
+- 평균, 하이게임, 총핀, 참석 중 하나를 선택하면 순위와 개인 기록이 함께 정렬됩니다.
 - 공유할 때는 파일에 모든 선수의 개인 기록이 담겨 있다는 점을 알려 주세요.
 
 ## HTML 원본
@@ -66,16 +66,14 @@ const html = template.replace('__SCORE_REPORT_JSON__', () => safeJSON);
 html{--bg:#0b1020;--box:#141d34;--txt:#f7f8ff;--dim:#aab8d2;--line:#293654;--mint:#8bf5cf;--peach:#ff936d;--gold:#ffda7f;background:var(--bg);color:var(--txt);font:15px/1.55 system-ui,'Malgun Gothic',sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 body{margin:0}
 main{width:min(1120px,94%);margin:auto;padding-bottom:40px}
-header,.row,.sort,.stats,.points,.actions,.series{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header,.row{justify-content:space-between}
+.row,.sort,.stats,.points,.series{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between}
 header{padding:19px 2px}
 .brand{font-size:23px;font-weight:850;letter-spacing:-1px;display:flex;align-items:center;gap:9px}
 .logo{background:radial-gradient(circle at 57% 24%,#09223d 0 9%,transparent 10%),radial-gradient(circle at 31% 34%,#09223d 0 9%,transparent 10%),radial-gradient(circle at 55% 52%,#09223d 0 9%,transparent 10%),var(--mint);width:28px;height:28px;border-radius:50%}
 button{background:var(--box);color:var(--txt);font:inherit;letter-spacing:inherit;border:1px solid var(--line);padding:7px 14px;border-radius:10px;cursor:pointer}
 button:hover,summary:hover{color:var(--mint);border-color:#6dc4bc}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-#tag{color:var(--gold);font-size:13px}
-.actions{font-size:13px}
 .hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #30497c;border-radius:24px;background:linear-gradient(120deg,#182752,#172e61 65%,#214788);padding:32px 38px 26px}
 .hero>svg{position:absolute;z-index:-1;right:0;top:0;width:45%;height:68%}
 .small{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--mint);font-weight:750}
@@ -138,7 +136,7 @@ footer{font-size:13px;padding:22px 3px}
 #scope{font-weight:600;color:#cfdef5}
 #scope:empty{display:none}
 .copy .muted{font-size:14px}
-.stats div,.metrics div,#tag,#ranking button span,.row>*{min-width:0;overflow-wrap:anywhere}
+.stats div,.metrics div,#ranking button span,.row>*{min-width:0;overflow-wrap:anywhere}
 section{margin-top:14px}
 #standings,.player{scroll-margin-top:14px}
 #standings:focus-visible,.player:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
@@ -162,7 +160,7 @@ section{margin-top:14px}
 .back{display:block;width:fit-content;margin:8px 0 0 auto;font-size:13px;text-decoration:none;color:var(--dim)}
 .back:hover,.back:focus-visible{color:var(--mint)}
 @media(max-width:880px){.trend{grid-template-columns:minmax(0,1fr);gap:8px}.hero{padding:26px}.cards{gap:8px}article{padding:15px}}
-@media(max-width:620px){main{width:93%}header{padding:14px 0}.actions{gap:6px}.actions button{padding:6px 9px}.hero{padding:21px 17px;border-radius:18px}.hero>svg{width:41%;height:auto;top:18px;right:-13px}.small{font-size:9px}#club{display:block;font-size:15px}.copy{max-width:100%}.copy .muted{font-size:12px;margin-top:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;padding-top:13px;margin-top:13px}.stats div:nth-child(3){padding-left:0;border:0}.stats div:nth-child(even){padding-left:16px}.cards{grid-template-columns:1fr}article{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:11px 15px}article strong{grid-row:1/3;grid-column:2;font-size:23px}article p{margin:2px 0 0}section{padding:15px}.sort button{padding:6px 10px}#ranking button{grid-template-columns:26px minmax(0,1fr) auto;padding:10px 3px;gap:6px}#ranking small{font-size:11px}.metrics b{font-size:15px}.metrics small{font-size:11px}.metrics{gap:4px}summary .muted{display:block;margin-left:19px}.brand{font-size:20px}.name{font-size:19px}.copy h1{max-width:70%}#tag{font-size:11px}.actions{font-size:12px}.player{padding:18px 0}.pill{font-size:15px}.series time{flex-basis:100%}.stats strong{font-size:clamp(20px,6.1vw,25px)}.unit{font-size:13px}}
+@media(max-width:620px){main{width:93%}header{padding:14px 0}.hero{padding:21px 17px;border-radius:18px}.hero>svg{width:41%;height:auto;top:18px;right:-13px}.small{font-size:9px}#club{display:block;font-size:15px}.copy{max-width:100%}.copy .muted{font-size:12px;margin-top:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;padding-top:13px;margin-top:13px}.stats div:nth-child(3){padding-left:0;border:0}.stats div:nth-child(even){padding-left:16px}.cards{grid-template-columns:1fr}article{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:11px 15px}article strong{grid-row:1/3;grid-column:2;font-size:23px}article p{margin:2px 0 0}section{padding:15px}.sort button{padding:6px 10px}#ranking button{grid-template-columns:26px minmax(0,1fr) auto;padding:10px 3px;gap:6px}#ranking small{font-size:11px}.metrics b{font-size:15px}.metrics small{font-size:11px}.metrics{gap:4px}summary .muted{display:block;margin-left:19px}.brand{font-size:20px}.name{font-size:19px}.copy h1{max-width:70%}.player{padding:18px 0}.pill{font-size:15px}.series time{flex-basis:100%}.stats strong{font-size:clamp(20px,6.1vw,25px)}.unit{font-size:13px}}
 @media(max-width:390px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sort button{font-size:12px;padding:6px 8px}.sort{gap:4px}#ranking strong{font-size:16px}}
 @media print{
  @page{margin:12mm}
@@ -183,7 +181,7 @@ section{margin-top:14px}
  .metrics b{font-size:14px}
  .key{margin-top:0}
  main{width:100%;padding-bottom:0}
- .actions,.sort,.back,.hint,footer details,.hero>svg{display:none}
+ .sort,.back,.hint,footer details,.hero>svg{display:none}
  .hero,.metrics div,.point{background:#f1f5fa;border-color:var(--line)}
  .hero{padding:14px 18px}
  .copy{max-width:100%}
@@ -220,7 +218,7 @@ section{margin-top:14px}
 }
 </style>
 <main>
-<header><div class="brand"><span class="logo"></span>Score</div><div class="actions"><span id="tag">조회 시점 기준</span><button id="print">인쇄 · PDF</button></div></header>
+<header><div class="brand"><span class="logo"></span>Score</div></header>
 <p id="error" role="alert"></p>
 <div id="report">
 <div class="hero">
@@ -320,7 +318,6 @@ function render(raw){
  order='avg';
  const {meetings:m,players,all,best,total,hot}=data;
  const start=m[0].day,end=m.at(-1).day;
- el('tag').textContent=raw.asOf?raw.asOf+' 기준':'조회 시점 기준';
  el('club').textContent=data.club;
  el('scope').textContent=data.scope;
  document.title='Score · '+data.club+' 클럽 리포트'+(data.scope?' · '+data.scope:'');
@@ -399,7 +396,6 @@ el('ranking').onclick=e=>{
  panel.focus({preventScroll:true});
  panel.scrollIntoView({block:'start'});
 };
-el('print').onclick=()=>window.print();
 try{
  render(JSON.parse(el('score-report-data').textContent));
 }catch{
