@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#162451">
+<title>Connect Score</title>
+<meta name="description" content="Sign in to Score to log bowling scores, check your average and see your club rankings in a chat.">
+<link rel="canonical" href="https://tkdtnek23.github.io/score-mcp/">
+<link rel="describedby" type="application/json" title="Score connection guide for apps" href="https://tkdtnek23.github.io/score-mcp/connect.json">
+<link rel="describedby" type="application/json" title="Score templates" href="https://tkdtnek23.github.io/score-mcp/templates.json">
+<link rel="alternate" hreflang="ko" href="https://tkdtnek23.github.io/score-mcp/">
+<link rel="alternate" hreflang="en" href="https://tkdtnek23.github.io/score-mcp/en/">
+<script>
+(() => {
+  const english = document.documentElement.lang === 'en';
+  const key = 'score-mcp-language';
+  const explicitKo = new URLSearchParams(location.search).get('lang') === 'ko';
+  let preferred;
+  try { preferred = localStorage.getItem(key); } catch {}
+  if (!english && !explicitKo && location.protocol === 'https:' &&
+      (preferred === 'en' || (preferred !== 'ko' && /^en(?:-|$)/i.test(navigator.language)))) {
+    location.replace('./en/' + location.hash);
+    return;
+  }
+  if (explicitKo && !english) {
+    try { localStorage.setItem(key, 'ko'); } catch {}
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch {}
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const toggle = document.getElementById('language');
+    const update = () => { toggle.hash = location.hash; };
+    update();
+    window.addEventListener('hashchange', update);
+    toggle.addEventListener('click', () => {
+      try { localStorage.setItem(key, toggle.lang); } catch {}
+    });
+  });
+})();
+</script>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Connect Score">
+<meta property="og:url" content="https://tkdtnek23.github.io/score-mcp/">
+<style>
+:root{color-scheme:light;--ink:#15234a;--blue:#2547cd;--muted:#52617b;--rule:#dce1eb;--mint:#d5fb75}
+*{box-sizing:border-box}
+html{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#f6f7fb;word-break:keep-all;line-height:1.6}
+body,p,h1,h2,h3,ol,ul{margin:0}
+.web-check{display:flex;align-items:center;gap:10px 18px;justify-content:space-between;flex-wrap:wrap;margin-top:22px;padding:16px 18px;border-radius:16px;background:#eaf0ff}
+.web-check p{font-size:15px;color:#34466a;line-height:1.55;flex:1 1 225px;margin:0}
+.web-check a{display:inline-flex;align-items:center;min-height:42px;padding:9px 15px;background:white;border:1px solid #cedaf9;border-radius:22px;font-weight:700;font-size:14px;color:#2046b0;text-decoration:none}
+main,header,footer{width:min(936px,calc(100% - 40px));margin:auto}
+header,footer,.label,.brand{display:flex;align-items:center}
+header{justify-content:space-between}
+header{height:86px}
+.brand{font-size:27px;font-weight:880;letter-spacing:-1.6px;gap:9px}
+.share-button:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border:1px solid #ccd6f7;border-radius:999px;background:white;color:var(--blue);font:inherit;font-size:15px;font-weight:720;cursor:pointer}
+.share-button:hover{background:#edf2ff}
+.share-button:active{background:#dfe8ff}
+.share-button:disabled{opacity:.65;cursor:wait}
+#share-message:not(:empty){margin-top:12px;padding:12px 16px;background:#e9eef9;border-radius:14px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#share-status:not(:empty){margin-top:12px;color:var(--muted);font-size:14px}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#162451;color:white;border-radius:27px;padding:48px 46px}
+.art{height:100%;width:auto;position:absolute;right:-22px;bottom:0;z-index:-1}
+.share{width:fit-content;max-width:100%;user-select:all;-webkit-user-select:all;white-space:pre-line;line-height:1.9}
+h1{display:inline;font-size:clamp(34px,4.9vw,51px);letter-spacing:-.065em;line-height:1.22;font-weight:820;margin:0}
+.address{color:var(--mint);font-size:14px;font-weight:650;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+
+:focus-visible{outline:3px solid #477de8;outline-offset:4px}
+.guide{margin:32px 4px}
+h2{font-size:21px;font-weight:780;letter-spacing:-.65px;line-height:1.4}
+.intro{margin-top:5px;font-size:15px;color:var(--muted)}
+ol,ul{padding:0;list-style:none}
+ol{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:18px}
+ol p{font-size:15px;color:var(--muted);margin:8px 0 0;letter-spacing:-.2px}
+.label{font-size:17px;letter-spacing:-.4px;font-weight:750;gap:9px}
+.num{display:grid;place-items:center;border-radius:50%;color:#2444c0;background:#e6ebff;width:26px;height:26px;font-size:14px;font-weight:800;flex:none}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.examples li{display:flex;align-items:center;gap:14px;padding:17px 19px;background:white;border:1px solid #e3e7f0;border-radius:17px}
+.examples svg{display:block;width:40px;height:40px;flex:none;color:var(--blue);padding:9px;border-radius:13px;background:#edf2ff}
+.examples li:nth-child(n+3) svg{background:#e7f7ef;color:#19745d}
+.examples h3{font-size:13px;color:var(--muted);font-weight:640}
+.examples p{font-size:16px;letter-spacing:-.42px;font-weight:650;line-height:1.5;margin-top:2px}
+details{border-top:1px solid var(--rule);font-size:14px;color:#465574;scroll-margin-top:16px}
+summary{padding:17px 4px;cursor:pointer;color:var(--ink);font-weight:680;font-size:16px;letter-spacing:-.3px}
+details p{margin:0 4px 14px}
+details code{display:block;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;margin:0 4px 14px;padding:12px;background:#f3f6fc;border-radius:10px;color:#233c71;font-size:13px}
+details a,footer a{color:var(--blue);text-underline-offset:3px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding:22px 4px 36px;gap:15px;flex-wrap:wrap}
+footer nav,footer nav span{display:flex;align-items:center;flex-wrap:wrap;gap:6px 21px}
+footer a{color:inherit;text-decoration:none;display:inline-block;padding-block:6px}
+footer a:hover{text-decoration:underline}
+footer strong{color:var(--ink)}
+.apps{border:1px solid #dfe5f0;border-radius:19px;background:white;margin-top:15px}
+.apps details:first-child{border-top:0}
+.apps summary{display:flex;align-items:center;gap:10px;min-height:55px;padding:14px 20px;font-size:16px}
+.apps summary::-webkit-details-marker{display:none}
+.apps summary:after{content:"";width:7px;height:7px;flex:none;border-right:2px solid #7381a0;border-bottom:2px solid #7381a0;transform:rotate(45deg);margin:-4px 3px 0 6px}
+.apps summary span{font-size:13px;font-weight:530;letter-spacing:-.2px;color:var(--muted);margin-left:auto;text-align:right}
+.apps details[open] summary{color:var(--blue)}
+.apps details[open] summary:after{transform:rotate(225deg);margin-top:4px;border-color:var(--blue)}
+.apps summary:hover{color:var(--blue)}
+.apps summary:focus-visible{outline-offset:-3px;border-radius:10px}
+.apps ol{display:block;font-size:15px;margin:0;padding:0 22px 18px 42px;list-style:decimal;line-height:1.7;letter-spacing:-.16px;overflow-wrap:anywhere}
+.apps li+li{margin-top:9px}
+.apps li::marker{color:var(--blue);font-weight:680}
+.apps li strong{font-weight:670;color:var(--ink)}
+#agents,#browser{scroll-margin-top:18px}
+.questions{margin:0 4px 16px}
+@media(max-width:760px){
+.examples li{padding:15px;gap:11px}
+.examples p{font-size:15px}
+}
+@media(max-width:850px){.art{height:100%;width:auto;right:-2%;bottom:0}.hero{padding:36px 30px}}
+@media(max-width:660px){
+header,main,footer{width:calc(100% - 32px)}header{height:68px}.brand{font-size:23px}.brand svg{width:30px}
+.hero{border-radius:20px;padding:34px 20px 36px}.art{height:149px;width:auto;right:-33px;bottom:0}h1{font-size:clamp(26px,7.4vw,36px);line-height:1.26;margin:0}
+.address{font-size:clamp(11px,3.1vw,14px);letter-spacing:-.25px}
+.guide{margin:25px 1px}
+h2{font-size:19px}.intro{font-size:14px}
+ol{grid-template-columns:1fr;gap:16px;margin-top:15px}
+ol p{margin:4px 0 0 35px;font-size:14px}
+.label{font-size:16px}
+.examples{grid-template-columns:1fr;gap:8px;margin-top:12px}
+.examples li{padding:12px 14px;border-radius:15px}
+.examples h3{font-size:12px}
+summary{padding:15px 1px;font-size:15px}
+footer{padding:14px 0 25px;justify-content:center;font-size:clamp(12px,3.15vw,13px)}
+footer nav,footer nav span{justify-content:center;gap:2px clamp(10px,10vw - 28px,18px)}
+footer a{letter-spacing:-.025em}
+.apps summary{min-height:51px;font-size:15px;padding:13px 14px;gap:7px}
+.apps summary span{font-size:12px}
+.apps ol{font-size:14px;padding:0 15px 16px 35px}
+}
+@media(max-width:400px){.art{height:101px;right:-32px}}
+@media(max-width:345px){.art{height:80px;right:-29px}.hero{padding-inline:17px}h1{font-size:24px}}
+.lang-link{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;margin-left:auto;margin-right:10px;font-size:14px;font-weight:650;color:var(--blue);text-decoration:none}
+.lang-link:hover{text-decoration:underline}
+html[lang="en"]{word-break:normal}
+@media(max-width:365px){.share-button:not([hidden]){gap:5px;padding:0 12px;font-size:14px}.lang-link{margin-right:5px;padding:0 4px;font-size:13px}}
+@media(max-width:310px){header{flex-wrap:wrap;min-height:68px;height:auto}}
+</style>
+</head>
+<body>
+<header id="top">
+<div class="brand"><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#1b36b0"/><g fill="#d5fb75"><circle cx="16" cy="10" r="3"/><circle cx="25" cy="14" r="3"/><circle cx="13" cy="20" r="3"/></g></svg>Score</div>
+<a class="lang-link" id="language" href="../?lang=ko" lang="ko" hreflang="ko">한국어</a>
+<button class="share-button" id="share-link" type="button" aria-label="Connect Score" hidden>
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-45 12 12)"><path d="M9 7.5H6.5a4.5 4.5 0 0 0 0 9H9M15 7.5h2.5a4.5 4.5 0 0 1 0 9H15M7.5 12h9"/></g></svg>
+Connect
+</button>
+</header>
+<main>
+<section class="hero" id="write">
+<svg class="art" viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="pin" x1="0" y1="0" x2="1" y2=".22"><stop stop-color="#acc5ff"/><stop offset=".42" stop-color="#fff"/><stop offset="1" stop-color="#ebf5ff"/></linearGradient>
+<radialGradient id="ball" cx=".67" cy=".25" r=".77"><stop stop-color="#eafda2"/><stop offset=".6" stop-color="#c8f95e"/><stop offset="1" stop-color="#8acc48"/></radialGradient>
+<g id="p"><path d="M-18 -47C-19 -63 -12 -78 0 -78S19 -63 18 -47C14 -26 9 -21 19 3C32 28 43 59 24 98Q0 103 -24 98C-43 59 -32 28 -19 3C-9 -21 -14 -26 -18 -47Z" fill="url(#pin)"/><path d="M-15 -34Q0 -31 15 -34L13 -24Q0 -21 -13 -24Z M-13 -19Q0 -16 13 -19L15 -9Q0 -6 -15 -9Z" fill="#ff6656"/></g>
+</defs>
+<path d="M-6 340L239 139L420 137V340" fill="#243d85"/>
+<path d="M37 340L259 138M206 340L303 136M390 340L364 136" stroke="#3354ad" stroke-width="2"/>
+<path d="M0 340L247 139M420 337L382 137" stroke="#4569d8" stroke-width="4"/>
+<ellipse cx="220" cy="282" rx="110" ry="15" fill="#111f4c" opacity=".65"/>
+<use href="#p" transform="translate(284 132) rotate(14) scale(.94)"/>
+<use href="#p" transform="translate(190 119) rotate(-25) scale(.87)"/>
+<use href="#p" transform="translate(350 171) rotate(49) scale(.93)"/>
+<use href="#p" transform="translate(233 160) rotate(-5) scale(1.16)"/>
+<g stroke="#caff71" stroke-width="5" stroke-linecap="round"><path d="M125 98L94 76M116 119L79 114M336 72L350 51M351 88L379 80"/></g>
+<g fill="none" stroke="#759bfb" stroke-linecap="round" stroke-width="5"><path d="M20 243L68 210M44 249L76 227M15 277L70 243"/></g>
+<circle cx="150" cy="211" r="82" fill="url(#ball)"/>
+<path d="M84 180C97 147 143 127 180 143" opacity=".52" stroke="#f6ffcf" stroke-linecap="round" stroke-width="6" fill="none"/>
+<g fill="#1d3452" transform="rotate(23 150 200)"><ellipse cx="128" cy="174" rx="11" ry="10"/><ellipse cx="164" cy="170" rx="11" ry="10"/><circle cx="150" cy="204" r="13"/></g>
+</svg>
+<div class="share"><h1>Connect Score</h1>
+<span class="address">https://tkdtnek23.github.io/score-mcp/</span></div>
+</section>
+<p id="share-message"></p>
+<p id="share-status" role="status" aria-live="polite"></p>
+<section class="guide" aria-labelledby="start">
+<h2 id="start">Get started</h2>
+<p class="intro">Sign in to Score to use your bowling records.</p>
+<ol>
+<li><div class="label"><span class="num">1</span>Choose an app</div><p>Choose your app below. Tap Connect at the top right to share this page.</p></li>
+<li><div class="label"><span class="num">2</span>Sign in to Score</div><p>Check which app is asking to connect and which account you’re using before you approve.</p></li>
+<li><div class="label"><span class="num">3</span>Check your scores</div><p>See your average without handicap for the past three months. If you played more than 20 games, only the last 20 count.</p></li>
+</ol>
+</section>
+<section class="guide" aria-labelledby="agents">
+<h2 id="agents">Connect by app</h2>
+<div class="apps">
+<details id="muse" name="score-app">
+<summary>Muse<span>Custom connector</span></summary>
+<ol>
+<li>Tap <strong>Connect</strong> and share this page with Muse. Ask “Add Score as a custom connector.”</li>
+<li>Select <strong>Connect</strong> in Muse, sign in to Score and approve. If prompted, enter the <a href="#connector">Score server URL</a>.</li>
+<li>If you see “Added,” ask Muse to check your Score connection.</li>
+</ol>
+</details>
+<details id="pickle" name="score-app">
+<summary>Pickle<span>Approve in chat</span></summary>
+<ol>
+<li>Share this page with Pickle. Ask “Connect my Score account.”</li>
+<li>Open the sign-in link from Pickle. If the number matches the one in your chat, sign in and approve.</li>
+<li>Return to Pickle and ask it to check the connection. If you don’t get a link, you can <a href="#browser">check your average in your browser</a>.</li>
+</ol>
+</details>
+<details id="claude" name="score-app">
+<summary>Claude<span>Add connector</span></summary>
+<ol>
+<li>Open <a href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Score&amp;connectorUrl=https%3A%2F%2Fscore-personal-mcp-125773226702.us-central1.run.app%2Fmcp" rel="noreferrer">Add Score to Claude</a> and check that the name is <strong>Score</strong>. If you already added this URL, use the existing connector.</li>
+<li>If the dialog doesn’t open, go to <a href="https://claude.ai/customize/connectors" rel="noreferrer">Connectors</a>, select <strong>+ Add → Add custom connector</strong> and enter the <a href="#connector">Score server URL</a>.</li>
+<li>Choose <strong>OAuth</strong> and <strong>Automatic registration (DCR)</strong>. Select Add, then Connect. Sign in and enable Score in your chat.</li>
+</ol>
+</details>
+<details id="chatgpt" name="score-app">
+<summary id="dots">ChatGPT · Dots<span>Shared plugin</span></summary>
+<ol>
+<li>If you use the same account in ChatGPT and Dots, you only need to connect once. Look for Score in <a href="https://chatgpt.com/plugins" rel="noreferrer">ChatGPT Plugins</a> on the web.</li>
+<li>If you don’t see Score, select <strong>+ → Add custom MCP server</strong>. Enter <strong>Score</strong> and the <a href="#connector">Score server URL</a>. Choose <strong>OAuth</strong>.</li>
+<li>Create and install the plugin, then sign in to Score. In ChatGPT, select <strong>@Score</strong>. In Dots, ask “Check my Score connection.”</li>
+<li>If you can’t add a plugin or Dots can’t see it, check your account and workspace permissions.</li>
+</ol>
+</details>
+<details id="codex" name="score-app">
+<summary>Codex<span>Desktop setup</span></summary>
+<ol>
+<li>On your computer, open <strong>Settings → MCP servers → Add server</strong> in Codex.</li>
+<li>Name the server <strong>Score</strong>, select <strong>Streamable HTTP</strong> and enter the <a href="#connector">Score server URL</a>.</li>
+<li>Save and restart. Select <strong>Authenticate</strong> next to Score. Sign in on the same computer, then ask Codex to check your Score connection.</li>
+</ol>
+</details>
+<details id="bird" name="score-app">
+<summary>Bird<span>Bird browser</span></summary>
+<ol>
+<li>Share the <a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">Score sign-in page</a> with Bird and ask “Check my Score connection in the Bird browser.”</li>
+<li>If needed, open the sign-in link Bird sends you. Check that the numbers match and approve the connection. Ask Bird to select <strong>Check after approval</strong> on the first screen.</li>
+<li>Bird uses <a href="https://help.naver.com/service/30057/contents/25877?lang=ko" rel="noreferrer">a browser separate from your phone</a> to check your scores. You won’t need to approve again while you’re signed in.</li>
+<li>If Bird can’t use the page, <a href="#browser">check your average in your own browser</a>.</li>
+</ol>
+</details>
+<details id="gemini" name="score-app">
+<summary>Gemini<span>Browser only</span></summary>
+<ol>
+<li>Gemini custom apps are currently unavailable in South Korea. <a href="#browser">Sign in to Score in your browser</a> to check your connection and average.</li>
+<li>This won’t give Gemini access to your records. If you want an analysis, share only the scores you choose. <a href="https://support.google.com/gemini/answer/17209137?hl=en" rel="noreferrer">Check Google’s availability requirements</a>.</li>
+</ol>
+</details>
+</div>
+<div class="web-check" id="browser">
+<p>You can also check your average in a browser without sharing your records with a chat.</p>
+<a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">Check my average</a>
+</div>
+</section>
+<section class="guide" aria-labelledby="display">
+<h2 id="display">Things to ask</h2>
+<ul class="examples">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 4 3 6-8M16 5h5v5"/></svg><div><h3>Average</h3><p>“What’s my average for the last 5 games?”</p></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4m8-4v4M4 9h16m-8 3v6m-3-3h6"/></svg><div><h3>Record a score</h3><p>“Log 175 for my first game today.”</p></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5.4-8 12-8 12S4 15.4 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><div><h3>Find a bowling center or club</h3><p>“Are there any bowling centers or clubs nearby?”</p></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Zm0 2H3v1a5 5 0 0 0 4 5m10-6h4v1a5 5 0 0 1-4 5m-5 3v5m-4 2h8"/></svg><div><h3>Club rankings</h3><p>“Show me this month’s club rankings.”</p></div></li>
+</ul>
+</section>
+<h2 class="questions">Frequently asked questions</h2>
+<details>
+<summary>Can an app change my records?</summary>
+<p>Once you approve, the app can add scores and edit existing records.</p>
+<p>You can also request to join a club or cancel your request. Only the club owner can promote members or delete the club.</p>
+<p>Before you delete records, leave a club or close your account, you’ll see what will be removed. Confirm in the chat within 3 minutes to proceed.</p>
+<p>Approve only requests you started. If you see a confirmation number, make sure it matches on both screens. Never send passwords or verification codes in a chat.</p>
+</details>
+<details id="reconnect">
+<summary>How do I sign out or reconnect?</summary>
+<p>Ask “Sign out of Score” to disconnect the current session. If ChatGPT and Dots share the same connection, both will be signed out. Your Score app and other separate connections stay signed in.</p>
+<p>If you keep losing the connection, reconnect only the affected Score account in your app’s settings.</p>
+<p>If a connection drops while saving or deleting a record, check the result before trying again.</p>
+<p>The connection expires after 30 days of inactivity. If you can’t find a reconnect option, follow the <a href="#agents">instructions for your app</a> to sign in again.</p>
+</details>
+<details id="connector">
+<summary>Where do I enter the server URL?</summary>
+<p>Enter <strong>Score</strong> as the name. Copy this address and paste it into the server URL field.</p>
+<code>https://score-personal-mcp-125773226702.us-central1.run.app/mcp</code>
+<p>Choose OAuth if asked. Select Automatic registration (DCR) if available, then finish connecting in <a href="#agents">your app</a>.</p>
+<p>If your app has no connector settings, you can <a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">check in your browser</a>.</p>
+</details>
+<details>
+<summary>What if the sign-in page won’t open?</summary>
+<p>Select Score in your app’s connection settings and reconnect. Use the account you signed up with.</p>
+<p>If you can’t find a connection menu, <a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">sign in from your browser</a>.</p>
+<p>In the browser you can see your last 5 games, lifetime stats and clubs. These records aren’t shared with the chat.</p>
+</details>
+</main>
+<footer>
+<nav aria-label="Policies and support">
+<span>
+<a href="https://tkdtnek23.github.io/score-privacy/terms.html">Terms</a>
+<a href="https://tkdtnek23.github.io/score-privacy/privacy.html"><strong>Privacy Policy</strong></a>
+</span>
+<span>
+<a href="https://tkdtnek23.github.io/score-privacy/licenses.html">Open source licenses</a>
+<a href="https://tkdtnek23.github.io/score-privacy/support.html">Support</a>
+</span>
+</nav>
+</footer>
+<script>
+const shareButton = document.getElementById('share-link');
+const shareStatus = document.getElementById('share-status');
+const shareMessage = document.getElementById('share-message');
+const shareData = {
+  text: "Please connect my Score account using this link and check the connection.",
+  url: document.querySelector('link[rel="canonical"]').href
+};
+
+function selectLink() {
+  shareMessage.textContent = shareData.text + '\n' + shareData.url;
+  const selection = window.getSelection();
+  if (selection) {
+    const range = document.createRange();
+    range.selectNodeContents(shareMessage);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+  shareStatus.textContent = selection?.toString().includes(shareData.url)
+    ? 'Copy the selected text and link, then paste them into your chat.'
+    : 'Sharing isn’t available. Send the message and link above in your chat.';
+}
+
+shareButton.addEventListener('click', async () => {
+  shareStatus.textContent = '';
+  shareMessage.textContent = '';
+  if (typeof navigator.share !== 'function') return selectLink();
+  shareButton.disabled = true;
+  try {
+    await navigator.share(shareData);
+  } catch (error) {
+    if (error.name !== 'AbortError') selectLink();
+  } finally {
+    shareButton.disabled = false;
+  }
+});
+shareButton.hidden = false;
+
+function showSection() {
+  const section = document.getElementById(location.hash.slice(1));
+  const details = section?.closest('details');
+  if (details) {
+    details.open = true;
+    details.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', showSection);
+showSection();
+</script>
+</body>
+</html>
