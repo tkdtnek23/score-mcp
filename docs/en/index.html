@@ -195,7 +195,7 @@ Connect
 <ol>
 <li>Tap <strong>Connect</strong> and share this page with Muse. Ask “Add Score as a custom connector.”</li>
 <li>Select <strong>Connect</strong> in Muse, sign in to Score and approve. If prompted, enter the <a href="#connector">Score server URL</a>.</li>
-<li>If you still see “Added” after signing out, <a href="#logout">remove the old connection</a> before adding Score again.</li>
+<li>If the card says “Added” but won’t open, <a href="#reconnect">reconnect the existing Score connector</a> in your app’s settings. If you’ve already signed out, <a href="#logout">remove the old entry</a>.</li>
 </ol>
 </details>
 <details id="pickle" name="score-app">
@@ -276,7 +276,7 @@ Connect
 </details>
 <details id="switch-account">
 <summary>How do I switch accounts?</summary>
-<p>Ask your app to “Switch my Score account.” Once you’ve <a href="#logout">removed the old connection</a>, choose another account on the new sign-in screen. Separate connections stay active.</p>
+<p>Ask your app to “Switch my Score account.” After you <a href="#logout">sign out</a>, sign in again under the same connector name, <strong>Score</strong>, and choose your other account. You only need one connector.</p>
 </details>
 <details id="logout">
 <summary>Why is Score still listed after I sign out?</summary>
@@ -286,12 +286,12 @@ Connect
 </details>
 <details id="reconnect">
 <summary>How do I restore a lost connection?</summary>
-<p>Connections expire after 30 days of inactivity. Reconnect the affected Score account in your app’s settings. If you can’t find the option, follow the <a href="#agents">steps for your app</a>.</p>
+<p>Connections expire after 30 days of inactivity. Select the existing <strong>Score</strong> connector in your app’s settings and reconnect. If the card says “Added,” you already have a connector.</p>
 <p>If the connection dropped during a save or deletion, check the result before trying again. If you reached a usage limit, wait until the time shown. You don’t need to sign in again.</p>
 </details>
 <details id="connector">
 <summary>Where do I enter the server URL?</summary>
-<p>Enter <strong>Score</strong> as the name. Copy this address and paste it into the server URL field.</p>
+<p>Enter <strong>Score</strong> as the name. Leave out numbers and account names. Copy this address and paste it into the server URL field.</p>
 <code>https://score-personal-mcp-125773226702.us-central1.run.app/mcp</code>
 <p>Choose OAuth if asked. Select Automatic registration (DCR) if available, then finish connecting in <a href="#agents">your app</a>.</p>
 <p>If your app has no connector settings, you can <a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">check in your browser</a>.</p>

@@ -195,7 +195,7 @@ html[lang="en"]{word-break:normal}
 <ol>
 <li>오른쪽 위에서 <strong>연동</strong>을 눌러 이 페이지를 뮤즈 대화에 보내세요. “Score를 맞춤 커넥터로 연결해 줘”라고 요청하세요.</li>
 <li>뮤즈에서 <strong>연결</strong>을 선택하고 Score에 로그인해 승인하세요. 주소를 물어보면 <a href="#connector">Score 서버 주소</a>를 입력하세요.</li>
-<li>로그아웃했는데도 ‘추가됨’이 보이면 <a href="#logout">이전 연결을 목록에서 제거</a>한 뒤 Score를 다시 추가하세요.</li>
+<li>‘추가됨’이 보이는데 카드가 열리지 않으면 앱 설정에서 <a href="#reconnect">기존 Score를 다시 연결</a>하세요. 이미 로그아웃했다면 <a href="#logout">남은 항목을 정리</a>하세요.</li>
 </ol>
 </details>
 <details id="pickle" name="score-app">
@@ -276,7 +276,7 @@ html[lang="en"]{word-break:normal}
 </details>
 <details id="switch-account">
 <summary>다른 계정으로 바꾸고 싶어요.</summary>
-<p>사용 중인 앱에 “Score 계정을 바꿔 줘”라고 요청하세요. <a href="#logout">이전 연결을 정리</a>한 뒤 새 로그인 화면에서 사용할 계정을 선택하세요. 따로 연결한 계정은 그대로 유지돼요.</p>
+<p>“Score 계정을 바꿔 줘”라고 요청하세요. 현재 계정에서 <a href="#logout">로그아웃</a>한 뒤 같은 이름의 <strong>Score</strong>로 다시 로그인해 사용할 계정을 선택하세요. 계정마다 커넥터를 따로 만들 필요는 없어요.</p>
 </details>
 <details id="logout">
 <summary>로그아웃했는데 Score가 목록에 남아 있어요.</summary>
@@ -286,12 +286,12 @@ html[lang="en"]{word-break:normal}
 </details>
 <details id="reconnect">
 <summary>연결이 끊겼어요. 어떻게 다시 연결하나요?</summary>
-<p>30일 동안 사용하지 않으면 연결이 만료돼요. 앱의 연결 설정에서 사용하던 Score 계정만 다시 연결하세요. 메뉴를 찾기 어렵다면 <a href="#agents">앱별 연결 방법</a>을 확인하세요.</p>
+<p>30일 동안 사용하지 않으면 연결이 만료돼요. 앱 설정에서 기존 <strong>Score</strong>를 선택해 다시 연결하세요. ‘추가됨’이 보이면 같은 커넥터를 또 만들 필요는 없어요.</p>
 <p>저장이나 삭제 중에 연결이 끊겼다면 다시 요청하기 전에 결과를 확인하세요. 사용 한도에 도달했다면 안내된 시간까지 기다리세요. 다시 로그인할 필요는 없어요.</p>
 </details>
 <details id="connector">
 <summary>서버 주소는 어디에 입력하나요?</summary>
-<p>이름은 <strong>Score</strong>로 입력하세요. 아래 주소를 길게 눌러 복사한 뒤 서버 주소 칸에 붙여 넣으세요.</p>
+<p>커넥터 이름은 번호나 계정명 없이 <strong>Score</strong>로 입력하세요. 아래 주소를 길게 눌러 복사한 뒤 서버 주소 칸에 붙여 넣으세요.</p>
 <code>https://score-personal-mcp-125773226702.us-central1.run.app/mcp</code>
 <p>로그인 방법을 묻는다면 OAuth를 선택하세요. 자동 등록(DCR) 옵션이 있으면 함께 선택하세요. 그런 다음 <a href="#agents">사용 중인 앱</a>에서 연결을 마치세요.</p>
 <p>사용 중인 AI에 커넥터 설정이 없다면 <a href="https://score-personal-mcp-125773226702.us-central1.run.app/browser" rel="noreferrer">브라우저에서 직접 확인</a>할 수 있어요.</p>
