@@ -1,4 +1,4 @@
-# Score 클럽 리포트 · 에이전트용 템플릿 1.3.0
+# Score 클럽 리포트 · 에이전트용 템플릿 1.3.1
 
 Score에서 클럽명과 원하는 범위를 지정해 리포트를 요청하세요. 예를 들어 “우리 클럽의 10월 정기전 리포트를 만들어 줘”라고 하면 됩니다. 범위는 전체, 연도, 월, 기간, 시즌, 리그로 지정할 수 있습니다. 완성된 파일을 열면 제목 아래에 요청 범위가 표시되고 그 안의 모든 기록이 바로 보입니다.
 
@@ -44,16 +44,18 @@ import { writeFileSync } from 'node:fs';
 
 function buildReport(source, data) {
   const template = source.slice(source.lastIndexOf('<!doctype html>'), source.lastIndexOf('</html>') + 7);
-  const code = template.match(/<script>([\s\S]*?)<\/script>/)[1];
-  const render = runInNewContext(code + '\nrender');
+  const script = template.match(/<script>([\s\S]*?)<\/script>/);
+  const render = runInNewContext(script[1] + '\nrender');
   const { title, fields } = render(data);
   const safeJSON = JSON.stringify(data).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e').replaceAll('&', '\\u0026');
-  // 한 번에 치환해 이름이나 장소에 들어 있는 특수 문자도 원래대로 보존합니다.
-  return template
+  // 실행 스크립트는 그대로 두고 문서 제목만 한 번 바꿉니다.
+  const markup = template.slice(0, script.index)
     .replace(/<p id="open-help">[^<]*<\/p>/, '')
     .replace('<div id="report" hidden>', '<div id="report" data-rendered="true">')
-    .replace(/__SCORE_REPORT_JSON__|<title>[^<]*<\/title>|<[^>]+ data-field="(\w+)">/g,
-      (match, key) => key ? match + fields[key] : match.startsWith('<title>') ? '<title>' + title + '</title>' : safeJSON);
+    .replace(/__SCORE_REPORT_JSON__|<[^>]+ data-field="(\w+)">/g,
+      (match, key) => key ? match + fields[key] : safeJSON)
+    .replace(/<title>[^<]*<\/title>/, () => '<title>' + title + '</title>');
+  return markup + template.slice(script.index);
 }
 writeFileSync('club-report.html', buildReport(source, data), 'utf8');
 ```
@@ -329,7 +331,8 @@ function venueSummary(meetings){
    else if(place==='장소 확인 불가')unavailable++;
    else venues.add(place);
  }
- const parts=['장소 '+venues.size+'곳'+(venues.size===1?' ('+[...venues][0]+')':'')];
+ const parts=[];
+ if(venues.size)parts.push('장소 '+venues.size+'곳'+(venues.size===1?' ('+[...venues][0]+')':''));
  if(missing)parts.push('장소 미지정 '+missing+'회');
  if(unavailable)parts.push('장소 확인 불가 '+unavailable+'회');
  return parts.join(' · ');
