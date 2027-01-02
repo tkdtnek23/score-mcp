@@ -16,6 +16,7 @@
     "resource": "https://score-personal-mcp-125773226702.us-central1.run.app/mcp",
     "scope": "scores:read score:extended_read score:write",
     "rules": [
+      "뮤즈(Muse)에서 이 페이지 주소를 받으면 remote_mcp.muse를 따르세요. 사용자가 별도 설정 문구를 보내거나 키를 복사할 필요가 없도록 뮤즈 안에서 연결을 진행하세요.",
       "앱에서 커넥터는 “Score” 하나만 사용하세요. 이름에 번호, 계정명, 로그인 방식을 붙이지 마세요. 같은 서버의 기존 등록을 먼저 확인하세요. 재연결은 기존 Score에서 진행하고 카드가 “추가됨”으로 표시되거나 열리지 않아도 새 커넥터를 만들지 마세요. 기존 등록이 여러 개면 임의로 삭제하거나 다른 계정을 시도하지 마세요.",
       "연결에 실패하면 새 카드를 보내기 전에 현재 연결된 계정, 막힌 이유, 이전 카드와 달라진 점을 먼저 안내하세요. 계정은 현재 연결에서 확인한 auth.me의 displayName만 쓰세요. 이전 계정 정보나 추측을 쓰지 말고 모르는 항목은 “확인 불가”로 표시하세요. 기존 카드와 차이가 없거나 차이를 확인할 수 없으면 다시 보내지 말고 기존 Score의 연결 설정을 안내하세요.",
       "로그아웃 후 재로그인을 요청받으면 기존 등록이 제거됐는지 확인한 뒤 새 연결을 시작하세요. 그 외에는 기존 연결을 먼저 확인하세요. 등록이 필요하면 Claude는 remote_mcp.claude, ChatGPT 및 닷츠는 remote_mcp.chatgpt, Codex는 remote_mcp.codex를 참고하세요. 지원하는 앱에서는 원격 MCP를 우선하며 인증을 동시에 시작하지 마세요.",
@@ -71,6 +72,14 @@
         "401 후 새 인증 정보가 적용된 경우에만 같은 연결에서 auth.me를 한 번 확인하세요. 다시 401이면 재시도 없이 해당 연결의 재연결을 안내하세요. 저장·삭제는 자동 재실행하지 마세요.",
         "기존 연결에서 갱신 성공과 auth.me의 ready=true가 확인되면 실패한 조회만 한 번 재개하세요. 원래 요청이 auth.me였다면 그 결과로 끝내세요. 새 로그인 후에는 이전 작업을 자동으로 실행하지 마세요."
       ],
+      "muse": {
+        "display_name": "Score",
+        "public_client_id": "score-muse",
+        "setup": "원격 MCP 주소는 connection.remote_mcp.url을 사용하세요. 뮤즈의 맞춤 커넥터에서 OAuth 인증 코드와 PKCE S256으로 로그인과 승인을 진행하세요. 커넥터가 인증값을 직접 전달받습니다. 사용자가 붙여 넣을 키나 서버 주소를 요청하거나 연결 관리 페이지에서 키를 발급하도록 안내하지 마세요. 기존 Score가 있으면 재사용하고, 등록이 없을 때만 이름을 Score로 지정하세요.",
+        "existing": "연결이 정상이면 유지하세요. 사용자가 조회 연결 유지로 전환하거나 새 방식으로 다시 연결해 달라고 명시한 경우에만 기존 Score의 다시 연결을 진행하세요. 지원하지 않으면 같은 커넥터의 설정에서 다시 연결하는 방법을 알려 주세요. 새 커넥터를 추가하거나 기존 연결을 임의로 해제하지 마세요.",
+        "approval": "사용자가 로그인과 동의 화면에서 직접 선택합니다. 일부 계정에만 ‘조회 연결 유지’가 표시됩니다. 조회 전용으로 승인한 범위를 받아들이고 추가 승인이나 쓰기 권한을 요구하지 마세요. 변경이 필요한 경우에만 ‘조회와 저장 허용’을 안내하세요. 기기 인증이나 수동 키 입력을 동시에 시작하지 마세요.",
+        "after_approval": "기존 Score에서 auth.me를 한 번 호출하고 ready=true일 때만 after_login을 따르세요. 인증값을 읽거나 출력하지 마세요. 사용자가 거절했거나 연결을 확인할 수 없으면 중단하세요."
+      },
       "claude": {
         "settings_url": "https://claude.ai/customize/connectors",
         "add_url": "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Score&connectorUrl=https%3A%2F%2Fscore-personal-mcp-125773226702.us-central1.run.app%2Fmcp",
@@ -121,6 +130,7 @@
       "tool_calls": "원격 MCP 커넥터에서는 search와 execute를 직접 사용하세요. HTTP 기기 인증 방식에서는 Authorization: Bearer <access_token> 헤더를 포함해 POST /mcp의 JSON-RPC tools/call로 같은 도구를 호출하세요. 도구 목록이 예전 버전이면 새로고침하세요."
     },
     "session": {
+      "muse_read_link": "뮤즈에서 조회 연결 유지를 직접 승인한 경우에만 적용됩니다. Score는 이 연결에 만료일과 갱신 토큰을 발급하지 않습니다. 아래 900초 및 미사용 30일은 일반 OAuth 연결 기준입니다. 뮤즈가 저장한 연결이 사라지거나 해제되면 기존 Score에서 다시 연결하세요.",
       "idle_days": 30,
       "access_token_seconds": 900,
       "renewal": "조회·미리보기·저장에 성공한 시점부터 30일간 유지됩니다. 토큰 갱신과 도구 목록 확인만으로는 연장되지 않습니다.",
