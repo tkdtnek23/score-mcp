@@ -1,4 +1,4 @@
-# Score 클럽 리포트 · 에이전트용 템플릿 1.2.1
+# Score 클럽 리포트 · 에이전트용 템플릿 1.3.0
 
 Score에서 클럽명과 원하는 범위를 지정해 리포트를 요청하세요. 예를 들어 “우리 클럽의 10월 정기전 리포트를 만들어 줘”라고 하면 됩니다. 범위는 전체, 연도, 월, 기간, 시즌, 리그로 지정할 수 있습니다. 완성된 파일을 열면 제목 아래에 요청 범위가 표시되고 그 안의 모든 기록이 바로 보입니다.
 
@@ -34,21 +34,40 @@ Score에서 클럽명과 원하는 범위를 지정해 리포트를 요청하세
 
 ### 4. 파일 생성
 
-아래 HTML 코드 블록을 그대로 사용하세요. JSON 전용 script 태그 안의 자리표시자 하나만 실제 데이터로 교체하세요. JavaScript에서 이 파일 전체를 `source`, 정리된 객체를 `data`로 읽었다면 다음처럼 처리할 수 있습니다.
+코드를 실행할 수 있으면 데이터를 넣고 렌더링한 결과를 HTML 파일로 저장해 전달하세요. 원본을 그대로 사용하는 규칙의 예외입니다. 미리보기에서도 읽을 수 있도록 순위, 선수별 기록, 모임별 점수표까지 HTML 본문에 담으세요. 정렬에 필요한 스크립트와 JSON, 보안 설정(CSP)은 유지하세요.
+
+아래 예시는 Node.js에서 별도 패키지 없이 실행할 수 있습니다. `source`에는 이번에 `template.get`으로 받은 클럽 리포트 원본만, `data`에는 3단계에서 정리한 데이터만 넣으세요. 실행할 코드는 데이터를 넣기 전에 원본에서 추출하세요. 선수 이름이나 기록을 코드로 실행하지 마세요.
 
 ```js
-const template = source.slice(source.lastIndexOf('<!doctype html>'), source.lastIndexOf('</html>') + 7);
-const safeJSON = JSON.stringify(data).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e').replaceAll('&', '\\u0026');
-const html = template.replace('__SCORE_REPORT_JSON__', () => safeJSON);
+import { runInNewContext } from 'node:vm';
+import { writeFileSync } from 'node:fs';
+
+function buildReport(source, data) {
+  const template = source.slice(source.lastIndexOf('<!doctype html>'), source.lastIndexOf('</html>') + 7);
+  const code = template.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const render = runInNewContext(code + '\nrender');
+  const { title, fields } = render(data);
+  const safeJSON = JSON.stringify(data).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e').replaceAll('&', '\\u0026');
+  // 한 번에 치환해 이름이나 장소에 들어 있는 특수 문자도 원래대로 보존합니다.
+  return template
+    .replace(/<p id="open-help">[^<]*<\/p>/, '')
+    .replace('<div id="report" hidden>', '<div id="report" data-rendered="true">')
+    .replace(/__SCORE_REPORT_JSON__|<title>[^<]*<\/title>|<[^>]+ data-field="(\w+)">/g,
+      (match, key) => key ? match + fields[key] : match.startsWith('<title>') ? '<title>' + title + '</title>' : safeJSON);
+}
+writeFileSync('club-report.html', buildReport(source, data), 'utf8');
 ```
 
-결과 파일을 다시 읽어 데이터가 제대로 들어갔는지 확인하고 모임 수, 원점수 개수, 총핀을 대조하세요. 대화에는 요청 범위와 결과 파일을 전달하세요. 공개 링크를 자동으로 만들지 마세요. HTML을 만들 수 없으면 같은 범위의 지표와 순위를 대화에서 표로 안내하고 파일을 제공하지 못했다고 밝혀 주세요.
+- 브라우저에서 렌더링할 때는 원본의 JSON 자리표시자에 위와 같이 이스케이프한 데이터를 넣고 `#report[data-rendered="true"]`가 나타난 뒤 전체 문서를 HTML로 저장하세요. 페이지가 열린 직후의 원본을 저장하면 기록이 빠질 수 있습니다.
+- 렌더링할 환경이 없을 때만 원본의 `__SCORE_REPORT_JSON__`을 안전하게 치환한 파일을 전달하세요. 이때는 “Chrome이나 Safari에서 열어 주세요.”라고 알려 주세요. 데이터 오류로 렌더링에 실패했다면 입력을 확인하세요.
+- 저장한 파일을 다시 열어 모임 수, 원점수 개수, 총핀을 대조하세요. 렌더링한 파일은 JavaScript를 꺼도 기록이 보이고, 켜고 다시 열어도 순위와 개인 기록이 한 번씩만 나오는지 확인하세요.
+- 요청한 범위와 파일을 대화로 전달하세요. 공개 링크를 자동으로 만들지 마세요. HTML을 만들 수 없으면 같은 범위의 지표와 순위를 대화에서 표로 안내하고 파일을 제공하지 못했다고 밝혀 주세요.
 
 ### 5. 리포트 읽기와 공유
 
 - 기간·시즌·리그는 조회할 때 정하세요. 다른 범위가 필요하면 해당 조건으로 다시 조회해 새 파일을 만드세요.
 - 순위 아래에는 기록이 있는 모든 선수의 평균, 최고·최저 점수, 총핀, 참석 횟수, 그래프와 게임별 점수가 나옵니다. 순위에서 이름을 누르면 해당 기록으로 이동합니다.
-- 평균, 하이게임, 총핀, 참석 중 하나를 선택하면 순위와 개인 기록이 함께 정렬됩니다.
+- 미리보기에서는 평균 순으로 읽을 수 있습니다. Chrome이나 Safari에서 열면 평균, 하이게임, 총핀, 참석 순으로 정렬할 수 있습니다. 순서를 바꾸면 개인 기록도 함께 정렬됩니다.
 - 공유할 때는 파일에 모든 선수의 개인 기록이 담겨 있다는 점을 알려 주세요.
 
 ## HTML 원본
@@ -73,7 +92,7 @@ header{padding:19px 2px}
 .logo{background:radial-gradient(circle at 57% 24%,#09223d 0 9%,transparent 10%),radial-gradient(circle at 31% 34%,#09223d 0 9%,transparent 10%),radial-gradient(circle at 55% 52%,#09223d 0 9%,transparent 10%),var(--mint);width:28px;height:28px;border-radius:50%}
 button{background:var(--box);color:var(--txt);font:inherit;letter-spacing:inherit;border:1px solid var(--line);padding:7px 14px;border-radius:10px;cursor:pointer}
 button:hover,summary:hover{color:var(--mint);border-color:#6dc4bc}
-button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:focus-visible,#ranking a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #30497c;border-radius:24px;background:linear-gradient(120deg,#182752,#172e61 65%,#214788);padding:32px 38px 26px}
 .hero>svg{position:absolute;z-index:-1;right:0;top:0;width:45%;height:68%}
 .small{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--mint);font-weight:750}
@@ -100,13 +119,13 @@ h3{font-size:26px;margin:0}
 .sort{margin:13px 0 10px;gap:5px}
 .sort button{font-size:13px;color:var(--dim);padding:6px 12px;border-radius:24px}
 .sort button[aria-pressed=true]{background:var(--mint);color:#132641;font-weight:750}
-#ranking button{width:100%;display:grid;align-items:center;grid-template-columns:30px minmax(0,1fr) auto;gap:9px;padding:10px 9px;text-align:left;border:1px solid transparent;border-bottom-color:var(--line);border-radius:0}
-#ranking button:hover{border-color:#3e776f;background:#173437;border-radius:11px}
+#ranking a{color:inherit;text-decoration:none;width:100%;display:grid;align-items:center;grid-template-columns:30px minmax(0,1fr) auto;gap:9px;padding:10px 9px;text-align:left;border:1px solid transparent;border-bottom-color:var(--line);border-radius:0}
+#ranking a:hover{border-color:#3e776f;background:#173437;border-radius:11px}
 #ranking b{font-size:16px}
 #ranking small{font-size:12px;display:block}
 #ranking strong{font-size:19px;text-align:right}
 .rank{font-weight:750;text-align:center;color:var(--dim)}
-#ranking button:nth-child(-n+3) .rank{color:var(--gold)}
+#ranking a:nth-child(-n+3) .rank{color:var(--gold)}
 .pill{color:var(--mint);font-size:13px;font-weight:650}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .metrics div{background:var(--bg);padding:10px 5px;border-radius:10px;text-align:center}
@@ -131,18 +150,19 @@ tbody tr:nth-child(odd){background:#ffffff05}
 .scroll{overflow:auto}
 footer{font-size:13px;padding:22px 3px}
 #error{color:#ffbba0}
-#error:empty{display:none}
+#error:empty,#sort:empty,#jump-hint:empty{display:none}
+#open-help{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:14px;background:var(--box)}
 .name{overflow-wrap:anywhere}
 #scope{font-weight:600;color:#cfdef5}
 #scope:empty{display:none}
 .copy .muted{font-size:14px}
-.stats div,.metrics div,#ranking button span,.row>*{min-width:0;overflow-wrap:anywhere}
+.stats div,.metrics div,#ranking a span,.row>*{min-width:0;overflow-wrap:anywhere}
 section{margin-top:14px}
 #standings,.player{scroll-margin-top:14px}
 #standings:focus-visible,.player:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-#ranking button:last-child{border-bottom:0}
-#ranking button strong{overflow-wrap:anywhere;max-width:9ch}
-#ranking button:hover b{text-decoration:underline;text-underline-offset:4px}
+#ranking a:last-child{border-bottom:0}
+#ranking a strong{overflow-wrap:anywhere;max-width:9ch}
+#ranking a:hover b{text-decoration:underline;text-underline-offset:4px}
 .player{padding:22px 0;border-top:1px solid var(--line)}
 .player:first-child{margin-top:14px}
 .player:last-child{padding-bottom:0}
@@ -160,7 +180,7 @@ section{margin-top:14px}
 .back{display:block;width:fit-content;margin:8px 0 0 auto;font-size:13px;text-decoration:none;color:var(--dim)}
 .back:hover,.back:focus-visible{color:var(--mint)}
 @media(max-width:880px){.trend{grid-template-columns:minmax(0,1fr);gap:8px}.hero{padding:26px}.cards{gap:8px}article{padding:15px}}
-@media(max-width:620px){main{width:93%}header{padding:14px 0}.hero{padding:21px 17px;border-radius:18px}.hero>svg{width:41%;height:auto;top:18px;right:-13px}.small{font-size:9px}#club{display:block;font-size:15px}.copy{max-width:100%}.copy .muted{font-size:12px;margin-top:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;padding-top:13px;margin-top:13px}.stats div:nth-child(3){padding-left:0;border:0}.stats div:nth-child(even){padding-left:16px}.cards{grid-template-columns:1fr}article{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:11px 15px}article strong{grid-row:1/3;grid-column:2;font-size:23px}article p{margin:2px 0 0}section{padding:15px}.sort button{padding:6px 10px}#ranking button{grid-template-columns:26px minmax(0,1fr) auto;padding:10px 3px;gap:6px}#ranking small{font-size:11px}.metrics b{font-size:15px}.metrics small{font-size:11px}.metrics{gap:4px}summary .muted{display:block;margin-left:19px}.brand{font-size:20px}.name{font-size:19px}.copy h1{max-width:70%}.player{padding:18px 0}.pill{font-size:15px}.series time{flex-basis:100%}.stats strong{font-size:clamp(20px,6.1vw,25px)}.unit{font-size:13px}}
+@media(max-width:620px){main{width:93%}header{padding:14px 0}.hero{padding:21px 17px;border-radius:18px}.hero>svg{width:41%;height:auto;top:18px;right:-13px}.small{font-size:9px}#club{display:block;font-size:15px}.copy{max-width:100%}.copy .muted{font-size:12px;margin-top:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;padding-top:13px;margin-top:13px}.stats div:nth-child(3){padding-left:0;border:0}.stats div:nth-child(even){padding-left:16px}.cards{grid-template-columns:1fr}article{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:11px 15px}article strong{grid-row:1/3;grid-column:2;font-size:23px}article p{margin:2px 0 0}section{padding:15px}.sort button{padding:6px 10px}#ranking a{grid-template-columns:26px minmax(0,1fr) auto;padding:10px 3px;gap:6px}#ranking small{font-size:11px}.metrics b{font-size:15px}.metrics small{font-size:11px}.metrics{gap:4px}summary .muted{display:block;margin-left:19px}.brand{font-size:20px}.name{font-size:19px}.copy h1{max-width:70%}.player{padding:18px 0}.pill{font-size:15px}.series time{flex-basis:100%}.stats strong{font-size:clamp(20px,6.1vw,25px)}.unit{font-size:13px}}
 @media(max-width:390px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sort button{font-size:12px;padding:6px 8px}.sort{gap:4px}#ranking strong{font-size:16px}}
 @media print{
  @page{margin:12mm}
@@ -194,8 +214,8 @@ section{margin-top:14px}
  article,section{padding:12px}
  article{display:block}
  .row,h2{break-after:avoid}
- #ranking button,.series,.graph,.hero,article,.metrics,.player{break-inside:avoid}
- #ranking button{padding:5px 2px}
+ #ranking a,.series,.graph,.hero,article,.metrics,.player{break-inside:avoid}
+ #ranking a{padding:5px 2px}
  #ranking b,#ranking strong,.name,.pill{font-size:14px}
  .player{padding:10px 0}
  .trend{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:12px;margin-top:8px}
@@ -217,10 +237,12 @@ section{margin-top:14px}
  td,th{padding:3px}
 }
 </style>
+<noscript><style>#sort,#jump-hint{display:none}</style></noscript>
 <main>
 <header><div class="brand"><span class="logo"></span>Score</div></header>
 <p id="error" role="alert"></p>
-<div id="report">
+<p id="open-help">Chrome이나 Safari에서 열어 주세요.</p>
+<div id="report" hidden>
 <div class="hero">
 <svg viewBox="0 0 470 192" aria-hidden="true">
 <defs>
@@ -234,15 +256,15 @@ section{margin-top:14px}
 <circle cx="240" cy="112" r="55" fill="url(#ball)"/><g fill="#632c44" transform="rotate(-28,240,112)"><circle cx="227" cy="80" r="7"/><circle cx="249" cy="80" r="7"/><circle cx="240" cy="100" r="8"/></g>
 <path d="M174 116l-68 12m74 7-94 23m124-92-41-18m250-18 10-14m0 30 24-12" stroke="#8bf5cf" stroke-linecap="round" stroke-width="4"/>
 </svg>
-<div class="copy"><div class="small"><span id="club"></span></div><h1><b>클럽</b> 리포트</h1><div id="scope"></div><div class="muted" id="period"></div></div>
-<div class="stats" id="totals"></div></div>
-<div class="cards" id="highlights"></div>
-<section id="standings" tabindex="-1"><div class="row"><h2>클럽 순위</h2><small class="hint">이름을 누르면 개인 기록으로 이동합니다.</small></div><div class="sort" id="sort" role="group" aria-label="순위 정렬"></div><div id="ranking"></div></section>
-<section aria-labelledby="personal-heading"><h2 id="personal-heading">개인 기록</h2><div id="profiles"></div></section>
-<section class="meets"><div class="row"><h2>모임별 기록</h2><small class="hint">날짜를 누르면 점수표가 열립니다.</small></div><div id="meets"></div></section>
-</div>
+<div class="copy"><div class="small"><span id="club" data-field="club"></span></div><h1><b>클럽</b> 리포트</h1><div id="scope" data-field="scope"></div><div class="muted" id="period" data-field="period"></div></div>
+<div class="stats" id="totals" data-field="totals"></div></div>
+<div class="cards" id="highlights" data-field="highlights"></div>
+<section id="standings" tabindex="-1"><div class="row"><h2>클럽 순위</h2><small class="hint" id="jump-hint"></small></div><div class="sort" id="sort" role="group" aria-label="순위 정렬"></div><div id="ranking" data-field="ranking"></div></section>
+<section aria-labelledby="personal-heading"><h2 id="personal-heading">개인 기록</h2><div id="profiles" data-field="profiles"></div></section>
+<section class="meets"><div class="row"><h2>모임별 기록</h2><small class="hint">날짜를 누르면 점수표가 열립니다.</small></div><div id="meets" data-field="meets"></div></section>
 <footer><p>핸디캡을 뺀 원점수 기준입니다. 임시 회차와 집계 제외 점수는 반영하지 않습니다. 참석은 한 모임에 한 번씩 계산합니다.</p>
 <p>리포트를 공유하면 파일에 담긴 선수별 기록도 함께 전달됩니다.</p></footer>
+</div>
 </main>
 <script id="score-report-data" type="application/json">__SCORE_REPORT_JSON__</script>
 <script>
@@ -299,7 +321,6 @@ function summarize(raw){
 }
 const el=id=>document.getElementById(id);
 const sorts={avg:'평균',high:'하이게임',total:'총핀',visits:'참석'};
-let data,order='avg';
 function venueSummary(meetings){
  const venues=new Set();
  let missing=0,unavailable=0;
@@ -313,23 +334,21 @@ function venueSummary(meetings){
  if(unavailable)parts.push('장소 확인 불가 '+unavailable+'회');
  return parts.join(' · ');
 }
+function reportTitle(data){return 'Score · '+data.club+' 클럽 리포트'+(data.scope?' · '+data.scope:'')}
 function render(raw){
- data=summarize(raw);
- order='avg';
+ const data=summarize(raw);
  const {meetings:m,players,all,best,total,hot}=data;
  const start=m[0].day,end=m.at(-1).day;
- el('club').textContent=data.club;
- el('scope').textContent=data.scope;
- document.title='Score · '+data.club+' 클럽 리포트'+(data.scope?' · '+data.scope:'');
- el('period').textContent=start.replaceAll('-','.')+(start===end?'':' – '+end.replaceAll('-','.'))+' · 모임 '+m.length+'회 · '+venueSummary(m);
- el('totals').innerHTML=[['참여한 클럽원',players.length,'명'],['개인 게임 수',fmt(all.length),'게임'],['클럽 총핀',fmt(total),'핀'],['클럽 평균',(total/all.length).toFixed(1),'점']].map(([l,v,u])=>'<div><small>'+l+'</small><strong>'+v+'</strong><span class="unit">'+u+'</span></div>').join('');
+ const title=reportTitle(data);
+ const period=start.replaceAll('-','.')+(start===end?'':' – '+end.replaceAll('-','.'))+' · 모임 '+m.length+'회 · '+venueSummary(m);
+ const totals=[['참여한 클럽원',players.length,'명'],['개인 게임 수',fmt(all.length),'게임'],['클럽 총핀',fmt(total),'핀'],['클럽 평균',(total/all.length).toFixed(1),'점']].map(([l,v,u])=>'<div><small>'+l+'</small><strong>'+v+'</strong><span class="unit">'+u+'</span></div>').join('');
  const perfect=players.filter(p=>p.visits===m.length),wins=all.filter(e=>e.score===best.score);
- el('highlights').innerHTML=[
+ const highlights=[
   ['하이게임',best.score+'점',best.name+' · '+best.day.slice(5).replace('-','/')+' · '+best.n+'게임'+(wins.length>1?' 외 '+(wins.length-1)+'건':'')],
   ['200점 이상',hot+'게임','전체 게임의 '+(100*hot/all.length).toFixed(1)+'%'],
   ['개근',perfect.length+'명',perfect.length?perfect.slice(0,3).map(p=>p.name).join(' · ')+(perfect.length>3?' 외 '+(perfect.length-3)+'명':'')+'  /  '+m.length+'회 모두 참석':'모든 모임에 참석한 선수가 없어요']
  ].map(([label,value,note])=>'<article><i>'+label+'</i><strong>'+value+'</strong><p>'+esc(note)+'</p></article>').join('');
- el('meets').innerHTML=m.map(meet=>{
+ const meets=m.map(meet=>{
    const top=meet.rows.reduce((a,b)=>a.score>=b.score?a:b);
    const rows=[...meet.members].map(k=>{
      const entries=meet.rows.filter(e=>e.key===k);
@@ -337,24 +356,23 @@ function render(raw){
    }).join('');
    return '<details><summary>'+meet.day.replaceAll('-','.')+'<span class="muted">'+esc(meet.place)+' · '+meet.members.size+'명 · 평균 '+mean(meet.rows.map(e=>e.score)).toFixed(1)+' · 최고 '+esc(top.name)+' '+top.score+'점</span></summary><div class="scroll"><table><thead><tr><th>선수</th>'+meet.nums.map(n=>'<th>'+n+'게임</th>').join('')+'<th>평균</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>';
  }).join('');
- el('sort').innerHTML=Object.entries(sorts).map(([key,label])=>'<button data-sort="'+key+'">'+label+'순</button>').join('');
- for(const p of players)p.panel=playerPanel(p,m.length);
- rank();
+ const {ranking,rows}=standings(players,'avg');
+ const profiles=rows.map(({p,position})=>playerPanel(p,m.length,position)).join('');
+ return {data,title:esc(title),fields:{club:esc(data.club),scope:esc(data.scope),period:esc(period),totals,highlights,meets,ranking,profiles}};
 }
-function rank(){
- for(const button of el('sort').children)button.setAttribute('aria-pressed',String(button.dataset.sort===order));
- const rows=[...data.players].sort((a,b)=>b[order]-a[order]||b.avg-a.avg||a.i-b.i);
- const panels=[];
+function standings(players,order){
+ const sorted=[...players].sort((a,b)=>b[order]-a[order]||b.avg-a.avg||a.i-b.i);
  let position=1;
- el('ranking').innerHTML=rows.map((p,i)=>{
-   if(i && rows[i-1][order]!==p[order])position=i+1;
-   p.panel.querySelector('.rank').textContent=position+'위';
-   panels.push(p.panel);
-   return '<button data-player="'+p.i+'" aria-controls="player-'+p.i+'"><span class="rank">'+position+'</span><span><b>'+esc(p.name)+'</b><small>평균 '+p.avg.toFixed(1)+' · 최고 '+p.high+' · '+p.visits+'회 참석 · '+p.entries.length+'게임</small></span><strong>'+(order==='avg'?p.avg.toFixed(2):fmt(p[order]))+'<small>'+sorts[order]+'</small></strong></button>';
- }).join('');
- el('profiles').replaceChildren(...panels);
+ const rows=sorted.map((p,i)=>{
+   if(i && sorted[i-1][order]!==p[order])position=i+1;
+   return {p,position};
+ });
+ const ranking=rows.map(({p,position})=>
+   '<a href="#player-'+p.i+'" aria-controls="player-'+p.i+'"><span class="rank">'+position+'</span><span><b>'+esc(p.name)+'</b><small>평균 '+p.avg.toFixed(1)+' · 최고 '+p.high+' · '+p.visits+'회 참석 · '+p.entries.length+'게임</small></span><strong>'+(order==='avg'?p.avg.toFixed(2):fmt(p[order]))+'<small>'+sorts[order]+'</small></strong></a>'
+ ).join('');
+ return {ranking,rows};
 }
-function playerPanel(p,meetingCount){
+function playerPanel(p,meetingCount,position){
  const entries=p.entries;
  const low=Math.max(0,p.low-18),high=p.high+19;
  const y=s=>Math.round(138-116*(s-low)/(high-low));
@@ -372,35 +390,61 @@ function playerPanel(p,meetingCount){
    if(games.at(-1)?.session!==entry.session)games.push({session:entry.session,day:entry.day,points:[]});
    games.at(-1).points.push('<span class="point'+(entry.score>=200?' hot':'')+'">'+entry.n+'게임 <b>'+entry.score+'</b></span>');
  }
- const panel=document.createElement('div');
- panel.className=entries.length>30?'player long':'player';
- panel.id='player-'+p.i;
- panel.tabIndex=-1;
- panel.setAttribute('role','group');
- panel.setAttribute('aria-labelledby','name-'+p.i);
- panel.innerHTML='<div class="row"><h3 class="name" id="name-'+p.i+'"><span class="rank"></span><span class="who">'+esc(p.name)+'</span></h3><span class="pill">평균 '+p.avg.toFixed(2)+'점</span></div>'+
+ return '<div class="player'+(entries.length>30?' long':'')+'" id="player-'+p.i+'" tabindex="-1" role="group" aria-labelledby="name-'+p.i+'">'+
+  '<div class="row"><h3 class="name" id="name-'+p.i+'"><span class="rank">'+position+'위</span><span class="who">'+esc(p.name)+'</span></h3><span class="pill">평균 '+p.avg.toFixed(2)+'점</span></div>'+
   '<div class="metrics">'+metrics.map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>'+
   '<div class="trend"><div><div class="key">'+entries.length+'게임 &nbsp; <span>┄ 개인 평균</span> &nbsp; <b>● 하이게임</b></div><div class="graph">'+chart+'</div></div>'+
   '<div class="points">'+games.map(g=>'<div class="series"><time datetime="'+g.day+'">'+g.day.replaceAll('-','.')+'</time>'+g.points.join('')+'</div>').join('')+'</div></div>'+
-  '<a class="back" href="#standings">순위로 돌아가기 ↑</a>';
- return panel;
+  '<a class="back" href="#standings">순위로 돌아가기 ↑</a></div>';
 }
-el('sort').onclick=e=>{
- const key=e.target.closest('button')?.dataset.sort;
- if(key && key!==order){order=key;rank()}
-};
-el('ranking').onclick=e=>{
- const button=e.target.closest('button');
- if(!button)return;
- const panel=el(button.getAttribute('aria-controls'));
- panel.focus({preventScroll:true});
- panel.scrollIntoView({block:'start'});
-};
-try{
- render(JSON.parse(el('score-report-data').textContent));
-}catch{
- el('report').hidden=true;
- el('error').textContent='리포트 데이터를 읽지 못했어요. 회차와 점수가 포함된 파일인지 확인해 주세요.';
+function mount(){
+ const report=el('report');
+ const raw=JSON.parse(el('score-report-data').textContent);
+ // A saved report already contains its tables. Reuse them until the sort changes.
+ let players;
+ if(report.dataset.rendered==='true'){
+   ({players}=summarize(raw));
+ }else{
+   const {data,fields}=render(raw);
+   players=data.players;
+   document.title=reportTitle(data);
+   for(const [id,html] of Object.entries(fields))el(id).innerHTML=html;
+   report.hidden=false;
+   report.dataset.rendered='true';
+ }
+ el('open-help')?.remove();
+ const sort=el('sort');
+ const initialOrder=sort.querySelector('[aria-pressed="true"]')?.dataset.sort||'avg';
+ sort.innerHTML=Object.entries(sorts).map(([key,label])=>'<button data-sort="'+key+'">'+label+'순</button>').join('');
+ function mark(order){
+   for(const button of sort.children)button.setAttribute('aria-pressed',String(button.dataset.sort===order));
+ }
+ mark(initialOrder);
+ sort.onclick=e=>{
+   const button=e.target.closest('button');
+   if(!button || button.getAttribute('aria-pressed')==='true')return;
+   const order=button.dataset.sort;
+   const {ranking,rows}=standings(players,order);
+   el('ranking').innerHTML=ranking;
+   const panels=rows.map(({p,position})=>{
+     const panel=el('player-'+p.i);
+     panel.querySelector('.rank').textContent=position+'위';
+     return panel;
+   });
+   el('profiles').replaceChildren(...panels);
+   mark(order);
+ };
+ el('jump-hint').textContent='이름을 누르면 개인 기록으로 이동합니다.';
+}
+if(typeof document!=='undefined'){
+ try{
+   mount();
+ }catch{
+   el('open-help')?.remove();
+   if(el('report').dataset.rendered!=='true'){
+     el('error').textContent='리포트 데이터를 읽지 못했어요. 회차와 점수가 포함된 파일인지 확인해 주세요.';
+   }
+ }
 }
 </script>
 </html>
